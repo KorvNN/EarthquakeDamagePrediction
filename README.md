@@ -106,6 +106,26 @@ cd data/raw && unzip -o aac.zip && unzip -o meow.zip
 
 Kural: test seti en başta ayrılır ve sadece en sonda kullanılır. Eksik veri doldurma, ölçekleme ve sentetik veri üretimi sadece train seti üzerinde yapılır.
 
+## Ortak kurallar
+
+Herkesin notebook'u bu kurallara uyar:
+
+- **Rastgelelik:** Her yerde `RANDOM_STATE = 42`.
+- **Test seti:** 02'nin ayırdığı `test_imputed.csv` sadece final tahminde, bir kez kullanılır. Model seçimi ve ayarı train üzerinde cross-validation ile yapılır.
+- **Sadece train'e fit:** Imputer, encoder, scaler ve sentetik veri üreticileri sadece train verisinden öğrenir.
+- **Sentetik veri:** Sadece train'den üretilir. Artırılmış veriyle cross-validation yapılırsa SMOTE sadece eğitim katlarına uygulanır (`imblearn` Pipeline). Aksi halde sentetik örnekler doğrulama katındaki gerçek kedilerden türeyebilir ve skoru şişirir.
+- **Metrikler:** Ana metrikler macro-F1 ve PR-AUC. Weighted-F1 ve ROC-AUC da raporlanır, accuracy sadece bilgi amaçlı. Hepsi `src/evaluation.py` içindeki `evaluate` fonksiyonuyla hesaplanır.
+- **Tahmin dosyaları:** Her model test tahminlerini `src.evaluation.save_predictions` ile `models/preds/{model}.csv` olarak kaydeder. Kolonlar: `animal_id, y_true, y_pred` ve her sınıf için bir `score_{sınıf}` kolonu. 06'daki grafikler bu dosyaları okur.
+- **Notebook çıktıları** silinmeden commit edilir.
+
+```python
+from src.evaluation import evaluate, save_predictions
+
+scores = model.predict_proba(X_test)        # Perceptron'da: model.decision_function(X_test)
+evaluate(y_test, model.predict(X_test), scores, model.classes_)
+save_predictions("lgbm", test["animal_id"], y_test, model.predict(X_test), scores, model.classes_)
+```
+
 ## Yol haritası
 
 - [x] Veri seti seçimi ve karşılaştırması
@@ -128,6 +148,7 @@ data/raw/          indirilen ham CSV'ler (repoda yok)
 data/processed/    notebook'ların ürettiği temiz veri (repoda yok, 01 çalıştırılınca oluşur)
 figures/           notebook'ların ürettiği grafikler
 notebooks/         01'den 06'ya notebook'lar
-src/               notebook'ların ortak kullandığı kod (sütun listeleri, imputer, kodlama)
+src/               notebook'ların ortak kullandığı kod (sütun listeleri, imputer, kodlama, metrikler)
+models/preds/      her modelin test tahminleri (ortak format)
 docs/              ödev metni ve grup bilgisi
 ```

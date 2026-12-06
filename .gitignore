@@ -15,3 +15,9 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+
+# model dosyaları (tahmin CSV'leri hariç)
+models/*.db
+models/*.pkl
+models/*.zip
+models/tabnet*/
