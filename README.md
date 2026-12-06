@@ -38,7 +38,11 @@ Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran yaklaşık 1:1,
 
 ### Kullanmadığımız sütunlar
 
-Model, kedi barınağa girdiği anda tahmin yapıyor. O anda bilinemeyecek her bilgi modele kopya çektirir (data leakage). Bu yüzden şunları atıyoruz:
+Model, kedi barınağa girdiği anda tahmin yapıyor. O anda bilinemeyecek her bilgi modele kopya çektirir (data leakage).
+
+Sonuç bilgisini kullanıyoruz ama sadece tahmin edilen değer (`outcome_type`) olarak. Sonuç gerçekleştikten sonra oluşan sütunlar girdi olarak verilirse model eğitimde yüksek skor alır, ama yeni gelen bir kedide bu bilgiler henüz olmadığı için işe yaramaz. Örneğin `outcome_subtype` ile birlikte macro-F1 0,87 çıkıyor, sadece giriş anı bilgileriyle 0,46.
+
+Bu yüzden şunları atıyoruz:
 
 - `outcome_subtype`: sonucun alt türü. "Partner" yazıyorsa sonuç her zaman Transfer.
 - `sex_upon_outcome`: kediler genelde sahiplenmeden önce kısırlaştırılıyor. Bunun yerine `sex_upon_intake` kullanıyoruz.
