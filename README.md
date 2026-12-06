@@ -2,7 +2,8 @@
 
 Hayvan barınağına giren kedilerin barınaktan nasıl çıkacağını, **barınağa girdikleri anda bilinen bilgilerle** tahmin ediyoruz.
 
-Data Science dersi, Tabular Data Classification projesi. Teslim: **17.12.2026**. Ödevin tam metni: [`docs/Tabular_Data_Classification_Project_HW.pdf`](docs/Tabular_Data_Classification_Project_HW.pdf)
+Data Science dersi, Tabular Data Classification projesi. Teslim: **17.12.2026**. 
+Ödevin tam metni: [`docs/Tabular_Data_Classification_Project_HW.pdf`](docs/Tabular_Data_Classification_Project_HW.pdf)
 
 ## Ekip
 
@@ -39,8 +40,6 @@ Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran yaklaşık 1:1,
 ### Kullanmadığımız sütunlar
 
 Model, kedi barınağa girdiği anda tahmin yapıyor. O anda bilinemeyecek her bilgi modele kopya çektirir (data leakage).
-
-Sonuç bilgisini kullanıyoruz ama sadece tahmin edilen değer (`outcome_type`) olarak. Sonuç gerçekleştikten sonra oluşan sütunlar girdi olarak verilirse model eğitimde yüksek skor alır, ama yeni gelen bir kedide bu bilgiler henüz olmadığı için işe yaramaz. Örneğin `outcome_subtype` ile birlikte macro-F1 0,87 çıkıyor, sadece giriş anı bilgileriyle 0,46.
 
 Bu yüzden şunları atıyoruz:
 
