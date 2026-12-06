@@ -1,0 +1,119 @@
+# Cat Adoption Prediction
+
+Austin Animal Center'a giren kedilerin barınaktan nasıl çıkacağını (sahiplenme, transfer, sahibine dönüş, ötenazi, ölüm) **barınağa girdikleri anda bilinen bilgilerle** tahmin ediyoruz.
+
+Data Science dersi, Tabular Data Classification projesi. Teslim: **17.12.2026**. Ödevin tam metni: [`docs/Tabular_Data_Classification_Project_HW.pdf`](docs/Tabular_Data_Classification_Project_HW.pdf)
+
+## Ekip
+
+| Kişi | Rol | Kodda yaptığı | Sunumda yaptığı |
+|---|---|---|---|
+| Zeynep Yüksel | Öğrenci 1: Veri ve kalite | Veri temizleme, kalite kontrolleri, eksik veri doldurma (MVI), ölçekleme, sentetik veri üretimi ve kalite ölçümü | Sözlü sunumun tamamı |
+| Efe Körün | Öğrenci 2: Klasik ve ağaç tabanlı modeller | Perceptron, LightGBM, Optuna ile hiperparametre ayarı, cross-validation | Ön işleme, MVI, Perceptron ve LightGBM kodunu satır satır anlatır |
+| Şaide Yiğitalp | Öğrenci 3: TabNet ve analiz | TabNet, zorunlu 6 grafiğin üretilmesi, modellerin karşılaştırılması | TabNet kodunu, grafik kodlarını ve karşılaştırmayı anlatır |
+
+Not: Efe, Zeynep'in yazdığı ön işleme ve MVI kodunu da sunumda anlatacak. O yüzden 01 ve 02 numaralı notebook'lar birlikte gözden geçirilecek.
+
+## Veri
+
+İki Kaggle veri setini kullanıyoruz:
+
+1. **Ana veri:** [Austin Animal Center Shelter Intakes and Outcomes](https://www.kaggle.com/datasets/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes) (`aac_intakes_outcomes.csv`). 79.672 satır, 41 sütun, 2013-2018. Bunun içinden sadece kedileri alıyoruz (29.539 satır).
+2. **Özellik fikirleri için:** [meooowww](https://www.kaggle.com/datasets/ollieboettcher/meooowww). Aynı barınağın sadece kedileri içeren, özellik mühendisliği yapılmış sürümü. Buradaki cins ve renk ayrıştırmalarını (`breed1/2`, `color1/2`, `coat_pattern`, `cfa_breed`) ana veriden kendimiz türetiyoruz.
+
+İkinci veri setini doğrudan kullanmama sebebimiz: barınağa giriş bilgileri (giriş türü, sağlık durumu) onda yok, ayrıca sonucu ele veren sütunlar içeriyor. Kısa bir denemede, sonucu ele veren sütunlar çıkarıldığında ana veri macro-F1 0,46, ikinci veri 0,35 verdi.
+
+### Tahmin edilen değer (`outcome_type`)
+
+| Sınıf | Kedi sayısı | Oran |
+|---|---|---|
+| Transfer | 13.435 | %45,5 |
+| Adoption | 12.675 | %42,9 |
+| Euthanasia | 1.475 | %5,0 |
+| Return to Owner | 1.471 | %5,0 |
+| Died | 402 | %1,4 |
+| Other (Rto-Adopt, Missing, Disposal) | 78 | %0,3 |
+
+Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran yaklaşık 1:1,3 olurdu ve ödevin dengesizlik şartını sağlamazdı. Bu yüzden hedef 6 sınıflı.
+
+### Kullanmadığımız sütunlar
+
+Model, kedi barınağa girdiği anda tahmin yapıyor. O anda bilinemeyecek her bilgi modele kopya çektirir (data leakage). Bu yüzden şunları atıyoruz:
+
+- `outcome_subtype`: sonucun alt türü. "Partner" yazıyorsa sonuç her zaman Transfer.
+- `sex_upon_outcome`: kediler genelde sahiplenmeden önce kısırlaştırılıyor. Bunun yerine `sex_upon_intake` kullanıyoruz.
+- `outcome_datetime`, `outcome_hour`, `outcome_month` ve diğer çıkış zamanı sütunları
+- `age_upon_outcome*`, `time_in_shelter*`
+- Kimlik ve sabit sütunlar: `animal_id_*`, `count`
+
+### Veriyi indirme
+
+Veri dosyaları repoya eklenmiyor. İndirip `data/raw/` klasörüne açın:
+
+```bash
+curl -L -o data/raw/aac.zip https://www.kaggle.com/api/v1/datasets/download/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes
+curl -L -o data/raw/meow.zip https://www.kaggle.com/api/v1/datasets/download/ollieboettcher/meooowww
+cd data/raw && unzip -o aac.zip && unzip -o meow.zip
+```
+
+## Ödev şartları ve nasıl karşılıyoruz
+
+| Şart | Bizde |
+|---|---|
+| En az 20.000 satır | ~29.500 kedi |
+| En az 20 özellik, en az %30'u kategorik | Giriş anı sütunları ve türetilen cins/renk özellikleriyle 20'nin üstü, çoğu kategorik |
+| En az %5 eksik veri | Doğal oran %1,3. MAR yöntemiyle toplam yaklaşık %7'ye çıkarıyoruz |
+| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNNImputer ve IterativeImputer (MICE) |
+| İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 6 sınıf |
+| 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |
+| Sentetik veri kalitesi | KS testi, Wasserstein mesafesi, korelasyon farkı, TSTR ve TRTR |
+| Model 1 | Perceptron |
+| Model 2 | LightGBM + Optuna |
+| Model 3 (opsiyonel) | TabNet |
+| Metrikler | Macro/weighted F1, ROC-AUC, PR-AUC (accuracy değil) |
+
+### Zorunlu 6 grafik
+
+1. Eksik veri ısı haritası ve dendrogramı (`missingno`)
+2. Gerçek ve sentetik veri dağılımlarının karşılaştırması (KDE)
+3. Korelasyon farkı ısı haritası: |Corr_gerçek - Corr_sentetik|
+4. TabNet attention maskeleri ve LightGBM özellik önemleri
+5. Tüm modellerin ROC ve Precision-Recall eğrileri
+6. Normalize edilmiş confusion matrix'ler, yan yana
+
+## Proje akışı
+
+| Notebook | Ne yapıyor | Kim |
+|---|---|---|
+| `01_data_cleaning.ipynb` | Veriyi yükleme, kedileri ayırma, kalite kontrolleri (tekrar eden satırlar, geçersiz değerler), sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 6 sınıfa indirme, %7 eksik veri ekleme, missingno grafiği | Zeynep |
+| `02_preprocessing_mvi.ipynb` | Train/test ayrımı, medyan/mod ile KNN ve MICE karşılaştırması, kategorik kodlama ve ölçekleme (sadece train'e fit) | Zeynep |
+| `03_synthetic_data.ipynb` | Train setinden SMOTENC ve CTGAN ile sentetik veri üretimi, KS/Wasserstein, KDE ve korelasyon farkı grafikleri, TSTR/TRTR | Zeynep |
+| `04_perceptron_lightgbm.ipynb` | Perceptron, LightGBM, Optuna, cross-validation, özellik önemleri | Efe |
+| `05_tabnet.ipynb` | TabNet eğitimi, attention maskeleri | Şaide |
+| `06_evaluation.ipynb` | Tüm modellerin karşılaştırılması, ROC/PR eğrileri, confusion matrix'ler | Şaide |
+
+Kural: test seti en başta ayrılır ve sadece en sonda kullanılır. Eksik veri doldurma, ölçekleme ve sentetik veri üretimi sadece train seti üzerinde yapılır.
+
+## Yol haritası
+
+- [x] Veri seti seçimi ve karşılaştırması
+- [x] Hedef sınıfların ve atılacak sütunların belirlenmesi
+- [x] Repo kurulumu
+- [ ] **Şu an:** `01_data_cleaning.ipynb`
+- [ ] `02_preprocessing_mvi.ipynb`
+- [ ] `03_synthetic_data.ipynb`
+- [ ] `04_perceptron_lightgbm.ipynb`
+- [ ] `05_tabnet.ipynb`
+- [ ] `06_evaluation.ipynb`
+- [ ] Sunum slaytları (Zeynep)
+- [ ] Kod savunması provası (Efe, Şaide)
+- [ ] Son kontrol: PEP-8, notebook'ların baştan sona hatasız çalışması
+
+## Klasör yapısı
+
+```
+data/raw/          indirilen ham CSV'ler (repoda yok)
+data/processed/    notebook'ların ürettiği temiz veri (repoda yok)
+notebooks/         01'den 06'ya notebook'lar
+docs/              ödev metni ve grup bilgisi
+```

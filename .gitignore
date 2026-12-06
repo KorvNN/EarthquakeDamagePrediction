@@ -1,0 +1,17 @@
+# veri dosyaları repoya girmez, README'deki adımlarla indirilir
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# python / jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# editör / sistem
+.vscode/
+.idea/
+.DS_Store
