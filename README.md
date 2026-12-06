@@ -19,7 +19,7 @@ Not: Efe, Zeynep'in yazdığı ön işleme ve MVI kodunu da sunumda anlatacak. O
 İki Kaggle veri setini kullanıyoruz:
 
 1. **Ana veri:** [Austin Animal Center Shelter Intakes and Outcomes](https://www.kaggle.com/datasets/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes) (`aac_intakes_outcomes.csv`). 79.672 satır, 41 sütun, 2013-2018. Bunun içinden sadece kedileri alıyoruz (29.539 satır).
-2. **Özellik fikirleri için:** [meooowww](https://www.kaggle.com/datasets/ollieboettcher/meooowww). Aynı barınağın sadece kedileri içeren, özellik mühendisliği yapılmış sürümü. Buradaki cins ve renk ayrıştırmalarını (`breed1/2`, `color1/2`, `coat_pattern`, `cfa_breed`) ana veriden kendimiz türetiyoruz.
+2. **Özellik fikirleri için:** [meooowww](https://www.kaggle.com/datasets/ollieboettcher/meooowww). Aynı barınağın sadece kedileri içeren, özellik mühendisliği yapılmış sürümü. Buradaki cins ve renk ayrıştırma fikrini (`breed1/2`, `color1/2`, `coat_pattern`) aldık, ama bu özellikleri ana veriden kendi kodumuzla türetiyoruz.
 
 İkinci veri setini doğrudan kullanmama sebebimiz: barınağa giriş bilgileri (giriş türü, sağlık durumu) onda yok, ayrıca sonucu ele veren sütunlar içeriyor. Kısa bir denemede, sonucu ele veren sütunlar çıkarıldığında ana veri macro-F1 0,46, ikinci veri 0,35 verdi.
 
@@ -50,6 +50,14 @@ Bu yüzden şunları atıyoruz:
 - `age_upon_outcome*`, `time_in_shelter*`
 - Kimlik ve sabit sütunlar: `animal_id_*`, `count`
 
+### Kurulum
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
 ### Veriyi indirme
 
 Veri dosyaları repoya eklenmiyor. İndirip `data/raw/` klasörüne açın:
@@ -65,8 +73,8 @@ cd data/raw && unzip -o aac.zip && unzip -o meow.zip
 | Şart | Bizde |
 |---|---|
 | En az 20.000 satır | ~29.500 kedi |
-| En az 20 özellik, en az %30'u kategorik | Giriş anı sütunları ve türetilen cins/renk özellikleriyle 20'nin üstü, çoğu kategorik |
-| En az %5 eksik veri | Doğal oran %1,3. MAR yöntemiyle toplam yaklaşık %7'ye çıkarıyoruz |
+| En az 20 özellik, en az %30'u kategorik | 21 özellik, 12'si kategorik (%57) |
+| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 42 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,8'e çıkardık |
 | Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNNImputer ve IterativeImputer (MICE) |
 | İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 6 sınıf |
 | 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |
@@ -103,8 +111,8 @@ Kural: test seti en başta ayrılır ve sadece en sonda kullanılır. Eksik veri
 - [x] Veri seti seçimi ve karşılaştırması
 - [x] Hedef sınıfların ve atılacak sütunların belirlenmesi
 - [x] Repo kurulumu
-- [ ] **Şu an:** `01_data_cleaning.ipynb`
-- [ ] `02_preprocessing_mvi.ipynb`
+- [x] `01_data_cleaning.ipynb` (grupça gözden geçirilecek)
+- [ ] **Şu an:** `02_preprocessing_mvi.ipynb`
 - [ ] `03_synthetic_data.ipynb`
 - [ ] `04_perceptron_lightgbm.ipynb`
 - [ ] `05_tabnet.ipynb`
@@ -117,7 +125,8 @@ Kural: test seti en başta ayrılır ve sadece en sonda kullanılır. Eksik veri
 
 ```
 data/raw/          indirilen ham CSV'ler (repoda yok)
-data/processed/    notebook'ların ürettiği temiz veri (repoda yok)
+data/processed/    notebook'ların ürettiği temiz veri (repoda yok, 01 çalıştırılınca oluşur)
+figures/           notebook'ların ürettiği grafikler
 notebooks/         01'den 06'ya notebook'lar
 docs/              ödev metni ve grup bilgisi
 ```
