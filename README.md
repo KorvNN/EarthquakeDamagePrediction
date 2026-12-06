@@ -75,7 +75,7 @@ cd data/raw && unzip -o aac.zip && unzip -o meow.zip
 | En az 20.000 satır | ~29.500 kedi |
 | En az 20 özellik, en az %30'u kategorik | 21 özellik, 12'si kategorik (%57) |
 | En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 42 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,8'e çıkardık |
-| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNNImputer ve IterativeImputer (MICE) |
+| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 14 sütunun 11'inde en iyi doldurmayı yaptı, seçilen yöntem bu |
 | İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 6 sınıf |
 | 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |
 | Sentetik veri kalitesi | KS testi, Wasserstein mesafesi, korelasyon farkı, TSTR ve TRTR |
@@ -112,8 +112,8 @@ Kural: test seti en başta ayrılır ve sadece en sonda kullanılır. Eksik veri
 - [x] Hedef sınıfların ve atılacak sütunların belirlenmesi
 - [x] Repo kurulumu
 - [x] `01_data_cleaning.ipynb` (grupça gözden geçirilecek)
-- [ ] **Şu an:** `02_preprocessing_mvi.ipynb`
-- [ ] `03_synthetic_data.ipynb`
+- [x] `02_preprocessing_mvi.ipynb` (grupça gözden geçirilecek)
+- [ ] **Şu an:** `03_synthetic_data.ipynb`
 - [ ] `04_perceptron_lightgbm.ipynb`
 - [ ] `05_tabnet.ipynb`
 - [ ] `06_evaluation.ipynb`
@@ -128,5 +128,6 @@ data/raw/          indirilen ham CSV'ler (repoda yok)
 data/processed/    notebook'ların ürettiği temiz veri (repoda yok, 01 çalıştırılınca oluşur)
 figures/           notebook'ların ürettiği grafikler
 notebooks/         01'den 06'ya notebook'lar
+src/               notebook'ların ortak kullandığı kod (sütun listeleri, imputer, kodlama)
 docs/              ödev metni ve grup bilgisi
 ```
