@@ -3,7 +3,7 @@
 Hayvan barınağına giren kedilerin barınaktan nasıl çıkacağını, **barınağa girdikleri anda bilinen bilgilerle** tahmin ediyoruz.
 
 Data Science dersi, Tabular Data Classification projesi. Teslim: **17.12.2026**. 
-Ödevin tam metni: [`docs/Tabular_Data_Classification_Project_HW.pdf`](docs/Tabular_Data_Classification_Project_HW.pdf)
+[`docs/Tabular_Data_Classification_Project_HW.pdf`](docs/Tabular_Data_Classification_Project_HW.pdf)
 
 ## Ekip
 
