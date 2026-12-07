@@ -54,6 +54,7 @@ Bu yüzden şunları atıyoruz:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # GPU yoksa
 pip install -r requirements.txt
 ```
 
@@ -111,6 +112,7 @@ Herkesin notebook'u bu kurallara uyar:
 
 - **Rastgelelik:** Her yerde `RANDOM_STATE = 42`.
 - **Test seti:** 02'nin ayırdığı `test_imputed.csv` sadece final tahminde, bir kez kullanılır. Model seçimi ve ayarı train üzerinde cross-validation ile yapılır.
+- **Val seti:** 03, train'i fit (%80) ve val (%20) olarak ayırdı (`train_split.csv`). Gerçek, SMOTENC ve CTGAN ile eğitilen modeller hep bu val setinde karşılaştırılır.
 - **Sadece train'e fit:** Imputer, encoder, scaler ve sentetik veri üreticileri sadece train verisinden öğrenir.
 - **Sentetik veri:** Sadece train'den üretilir. Artırılmış veriyle cross-validation yapılırsa SMOTE sadece eğitim katlarına uygulanır (`imblearn` Pipeline). Aksi halde sentetik örnekler doğrulama katındaki gerçek kedilerden türeyebilir ve skoru şişirir.
 - **Metrikler:** Ana metrikler macro-F1 ve PR-AUC. Weighted-F1 ve ROC-AUC da raporlanır, accuracy sadece bilgi amaçlı. Hepsi `src/evaluation.py` içindeki `evaluate` fonksiyonuyla hesaplanır.
@@ -132,8 +134,8 @@ save_predictions("lgbm", test["animal_id"], y_test, model.predict(X_test), score
 - [x] Repo kurulumu
 - [x] `01_data_cleaning.ipynb` (grupça gözden geçirilecek)
 - [x] `02_preprocessing_mvi.ipynb` (grupça gözden geçirilecek)
-- [ ] **Şu an:** `03_synthetic_data.ipynb`
-- [ ] `04_perceptron_lightgbm.ipynb`
+- [x] `03_synthetic_data.ipynb` (grupça gözden geçirilecek)
+- [ ] **Şu an:** `04_perceptron_lightgbm.ipynb`
 - [ ] `05_tabnet.ipynb`
 - [ ] `06_evaluation.ipynb`
 - [ ] Sunum slaytları (Zeynep)
@@ -146,8 +148,9 @@ save_predictions("lgbm", test["animal_id"], y_test, model.predict(X_test), score
 data/raw/          indirilen ham CSV'ler (repoda yok)
 data/processed/    notebook'ların ürettiği temiz veri (repoda yok, 01 çalıştırılınca oluşur)
 figures/           notebook'ların ürettiği grafikler
+reports/           sonuç tabloları (sentetik veri kalitesi, TSTR/TRTR)
 notebooks/         01'den 06'ya notebook'lar
-src/               notebook'ların ortak kullandığı kod (sütun listeleri, imputer, kodlama, metrikler)
+src/               notebook'ların ortak kullandığı kod (sütun listeleri, imputer, kodlama, sentetik veri, metrikler)
 models/preds/      her modelin test tahminleri (ortak format)
 docs/              ödev metni ve grup bilgisi
 ```

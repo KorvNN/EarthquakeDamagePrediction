@@ -1,6 +1,14 @@
 pandas>=2.0
 numpy>=1.24
+scipy>=1.11
 matplotlib>=3.7
 missingno>=0.5
 scikit-learn>=1.3
+imbalanced-learn>=0.12
+lightgbm>=4.0
+optuna>=3.5
+sdv>=1.10
 jupyter
+# torch, sdv ile birlikte gelir. GPU'suz bilgisayarda 2 GB'lık CUDA sürümünü
+# indirmemek için requirements'tan önce CPU sürümünü kurun:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
