@@ -14,10 +14,14 @@ CATEGORICAL_FEATURES = [
     "intake_type", "intake_condition", "intake_weekday", "age_group",
     "sex", "intact_at_intake",
     "breed1", "breed2", "color1", "color2", "coat_pattern", "found_area",
+    "prev_outcome",
 ]
 NUMERIC_FEATURES = [
     "age_days", "dob_month", "intake_year", "intake_month", "intake_hour",
     "intake_number", "is_weekend", "is_mix", "is_domestic",
+    # barınak geçmişi ve bağlam (01, bölüm 3)
+    "days_since_prev", "prev_stay_days", "litter_size", "occupancy",
+    "intakes_7d", "loc_prev_count",
 ]
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
 
@@ -33,6 +37,7 @@ SOURCE_GROUPS = {
     "color": ["color1", "color2", "coat_pattern"],
     "sex": ["sex", "intact_at_intake"],
     "age": ["age_days", "dob_month"],
+    "location": ["found_area", "litter_size", "loc_prev_count"],
 }
 
 AGE_BINS = [-1, 180, 2 * 365, 10 * 365, np.inf]
@@ -74,11 +79,11 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
     - Her şey sadece fit'e verilen veriden (train) öğrenilir.
     - Yaş çok çarpık olduğu için logaritmik ölçekte doldurulur. Gün
       cinsinden 3 yavru ve 2 yetişkin komşunun ortalaması anlamsız bir
-      "orta yaş" verir.
+      "orta yaş" verir. Aynı adresten gelen kedi sayısı da öyle.
     - `age_group` doldurulmaz, doldurulmuş yaştan yeniden hesaplanır.
     """
 
-    LOG_COLUMNS = ["age_days"]
+    LOG_COLUMNS = ["age_days", "loc_prev_count"]
     BINARY_COLUMNS = ["is_mix", "is_domestic"]
 
     def __init__(self, method="knn", n_neighbors=5, max_iter=5, random_state=42):
@@ -130,6 +135,8 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         out["dob_month"] = out["dob_month"].round().clip(1, 12)
         for col in ["is_mix", "is_domestic"]:
             out[col] = out[col].round().clip(0, 1)
+        out["litter_size"] = out["litter_size"].round().clip(lower=1)
+        out["loc_prev_count"] = out["loc_prev_count"].round().clip(lower=0)
 
         # age_group, yaşın kendisinden yeniden hesaplanır
         missing_group = out["age_group"].isna()

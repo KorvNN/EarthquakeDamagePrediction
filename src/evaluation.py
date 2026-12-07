@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PREDICTIONS_DIR = ROOT / "models" / "preds"
 
 # Sınıfların sabit sırası. Skor kolonları ve grafikler hep bu sırayı kullanır.
-CLASSES = ["Adoption", "Transfer", "Return to Owner", "Euthanasia", "Died", "Other"]
+CLASSES = ["Adoption", "Transfer", "Return to Owner", "Death"]
 SCORE_COLUMNS = [f"score_{c}" for c in CLASSES]
 
 

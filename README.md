@@ -26,16 +26,16 @@ Not: Efe, Zeynep'in yazdığı ön işleme ve MVI kodunu da sunumda anlatacak. O
 
 ### Tahmin edilen değer (`outcome_type`)
 
-| Sınıf | Kedi sayısı | Oran |
-|---|---|---|
-| Transfer | 13.435 | %45,5 |
-| Adoption | 12.675 | %42,9 |
-| Euthanasia | 1.475 | %5,0 |
-| Return to Owner | 1.471 | %5,0 |
-| Died | 402 | %1,4 |
-| Other (Rto-Adopt, Missing, Disposal) | 78 | %0,3 |
+| Sınıf | Ham sonuçlar | Kedi sayısı | Oran |
+|---|---|---|---|
+| Transfer | Transfer | 13.430 | %45,5 |
+| Adoption | Adoption | 12.667 | %43,0 |
+| Death | Euthanasia, Died, Disposal | 1.887 | %6,4 |
+| Return to Owner | Return to Owner, Rto-Adopt | 1.507 | %5,1 |
 
-Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran yaklaşık 1:1,3 olurdu ve ödevin dengesizlik şartını sağlamazdı. Bu yüzden hedef 6 sınıflı.
+Sonucu `Missing` olan (kaybolan) 29 kedi veriden çıkarıldı.
+
+Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran yaklaşık 1:1,3 olurdu ve ödevin dengesizlik şartını sağlamazdı. İlk denemelerde 6 sınıf kullandık. Ama Euthanasia ile Died kapıda ayırt edilemiyordu: ikisi de hasta ya da yaralı gelen kedilerde çok daha sık görülüyor. Died'ın F1'i 0,11'de kalıyordu. Bu yüzden ikisini "Death" (barınaktan canlı çıkamadı) olarak birleştirdik.
 
 ### Kullanmadığımız sütunlar
 
@@ -48,6 +48,8 @@ Bu yüzden şunları atıyoruz:
 - `outcome_datetime`, `outcome_hour`, `outcome_month` ve diğer çıkış zamanı sütunları
 - `age_upon_outcome*`, `time_in_shelter*`
 - Kimlik ve sabit sütunlar: `animal_id_*`, `count`
+
+Çıkış zamanı ve kalma süresi **bu** kalış için sızıntı. Ama aynı kedinin **önceki** kalışı giriş anında zaten bitmiş ve biliniyor. "Barınak geçmişi" özellikleri buradan türetiliyor: önceki kalışın sonucu ve süresi, aynı anda aynı adresten gelen kedi sayısı (yavru grubu), barınak doluluğu, son 7 günde gelen kedi sayısı ve aynı adresten daha önce gelen kedi sayısı.
 
 ### Kurulum
 
@@ -73,10 +75,10 @@ cd data/raw && unzip -o aac.zip && unzip -o meow.zip
 | Şart | Bizde |
 |---|---|
 | En az 20.000 satır | ~29.500 kedi |
-| En az 20 özellik, en az %30'u kategorik | 21 özellik, 12'si kategorik (%57) |
-| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 42 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,8'e çıkardık |
-| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 14 sütunun 11'inde en iyi doldurmayı yaptı, seçilen yöntem bu |
-| İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 6 sınıf |
+| En az 20 özellik, en az %30'u kategorik | 28 özellik, 13'ü kategorik (%46) |
+| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 42 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,2'ye çıkardık |
+| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 16 sütunun hepsinde en iyi (ya da eşit en iyi) doldurmayı yaptı, seçilen yöntem bu |
+| İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 4 sınıf (en büyük / en küçük = 9:1) |
 | 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |
 | Sentetik veri kalitesi | KS testi, Wasserstein mesafesi, korelasyon farkı, TSTR ve TRTR |
 | Model 1 | Perceptron |
@@ -97,8 +99,8 @@ cd data/raw && unzip -o aac.zip && unzip -o meow.zip
 
 | Notebook | Ne yapıyor | Kim |
 |---|---|---|
-| `01_data_cleaning.ipynb` | Veriyi yükleme, kedileri ayırma, kalite kontrolleri (tekrar eden satırlar, geçersiz değerler), sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 6 sınıfa indirme, %7 eksik veri ekleme, missingno grafiği | Zeynep |
-| `02_preprocessing_mvi.ipynb` | Train/test ayrımı, medyan/mod ile KNN ve MICE karşılaştırması, kategorik kodlama ve ölçekleme (sadece train'e fit) | Zeynep |
+| `01_data_cleaning.ipynb` | Veriyi yükleme, kedileri ayırma, kalite kontrolleri (tekrar eden satırlar, geçersiz değerler), barınak geçmişi özellikleri, sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 4 sınıfa indirme, %6 eksik veri ekleme, missingno grafiği | Zeynep |
+| `02_preprocessing_mvi.ipynb` | Train/test ayrımı, medyan/mod ile KNN ve MICE karşılaştırması, kategorik kodlama ve ölçekleme (sadece train'e fit), mutual information ile özelliklerin taşıdığı bilgi | Zeynep |
 | `03_synthetic_data.ipynb` | Train setinden SMOTENC ve CTGAN ile sentetik veri üretimi, KS/Wasserstein, KDE ve korelasyon farkı grafikleri, TSTR/TRTR | Zeynep |
 | `04_perceptron_lightgbm.ipynb` | Perceptron, LightGBM, Optuna, cross-validation, özellik önemleri | Efe |
 | `05_tabnet.ipynb` | TabNet eğitimi, attention maskeleri | Şaide |

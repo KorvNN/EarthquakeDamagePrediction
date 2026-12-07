@@ -10,7 +10,8 @@ from src.preprocessing import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES, 
 # kategorik olarak işlemezse "0,4 melez" gibi değerler üretir.
 BINARY_FEATURES = ["is_weekend", "is_mix", "is_domestic"]
 # Tam sayı olması gereken sayısal sütunlar. Üretimden sonra yuvarlanır.
-INTEGER_FEATURES = ["dob_month", "intake_year", "intake_month", "intake_hour", "intake_number"]
+INTEGER_FEATURES = ["dob_month", "intake_year", "intake_month", "intake_hour", "intake_number",
+                    "days_since_prev", "litter_size", "occupancy", "intakes_7d", "loc_prev_count"]
 # Kalite ölçümünde sayısal kabul edilen sütunlar (KS ve Wasserstein bunlarda).
 CONTINUOUS_FEATURES = [c for c in NUMERIC_FEATURES if c not in BINARY_FEATURES]
 # Kalite ölçümünde kategorik kabul edilen sütunlar (TVD bunlarda).
@@ -38,6 +39,7 @@ def fix_types(df):
     için yeniden hesaplanır. Böylece "yaş 5 yıl ama grup kitten" ya da
     "cins Siamese ama is_domestic=1" gibi çelişkiler oluşmaz. (SMOTENC her
     kategorik sütunu ayrı ayrı doldurduğu için bu çelişkileri üretebiliyor.)
+    İlk kez gelen kedilerde önceki kalış sütunları -1 yapılır.
     """
     df = df.copy()
     df["age_days"] = df["age_days"].clip(lower=0).round()
@@ -46,6 +48,14 @@ def fix_types(df):
     df["intake_hour"] = df["intake_hour"].round().clip(0, 23)
     df["intake_year"] = df["intake_year"].round()
     df["intake_number"] = df["intake_number"].round().clip(lower=1)
+    df["litter_size"] = df["litter_size"].round().clip(lower=1)
+    for col in ["occupancy", "intakes_7d", "loc_prev_count"]:
+        df[col] = df[col].round().clip(lower=0)
+    df["days_since_prev"] = df["days_since_prev"].round().clip(lower=-1)
+    df["prev_stay_days"] = df["prev_stay_days"].clip(lower=-1).round(1)
+    # İlk kez gelen kedinin önceki kalışı yok: -1 (01'deki kural)
+    first = df["prev_outcome"] == "first_visit"
+    df.loc[first, ["days_since_prev", "prev_stay_days"]] = -1
     df["age_group"] = age_to_group(df["age_days"])
     df["is_weekend"] = df["intake_weekday"].isin(["Saturday", "Sunday"]).astype(int)
     df["is_domestic"] = df["breed1"].astype(str).str.startswith("Domestic").astype(int)
@@ -90,7 +100,8 @@ def ctgan_metadata(df):
     for col in DISCRETE_FEATURES + [TARGET, "dob_month", "intake_month",
                                     "intake_year", "intake_number"]:
         metadata.update_column(col, sdtype="categorical")
-    for col in ["age_days", "intake_hour"]:
+    for col in ["age_days", "intake_hour", "days_since_prev", "prev_stay_days",
+                "litter_size", "occupancy", "intakes_7d", "loc_prev_count"]:
         metadata.update_column(col, sdtype="numerical")
     return metadata
 

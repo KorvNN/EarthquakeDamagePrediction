@@ -1,64 +1,85 @@
 karşılaştırma,sütun,tür,ks,wasserstein,tvd
-SMOTENC (azınlık),age_days,sayısal,0.024400504838031134,0.028765480302639156,
-SMOTENC (azınlık),dob_month,sayısal,0.04396297854438369,0.08930265811724415,
-SMOTENC (azınlık),intake_year,sayısal,0.158182583087926,0.28584025586218315,
-SMOTENC (azınlık),intake_month,sayısal,0.07572570466975181,0.14248524307549304,
-SMOTENC (azınlık),intake_hour,sayısal,0.08813630626840552,0.17140787031052573,
-SMOTENC (azınlık),intake_number,sayısal,0.0010517458981910144,0.013461107303256255,
-SMOTENC (azınlık),intake_type,kategorik,,,0.12347496844762305
-SMOTENC (azınlık),intake_condition,kategorik,,,0.1127471602860749
-SMOTENC (azınlık),intake_weekday,kategorik,,,0.05048380311316786
-SMOTENC (azınlık),age_group,kategorik,,,0.01640723601177955
-SMOTENC (azınlık),sex,kategorik,,,0.08371897349600341
-SMOTENC (azınlık),intact_at_intake,kategorik,,,0.04417332772402191
-SMOTENC (azınlık),breed1,kategorik,,,0.17585191417753473
-SMOTENC (azınlık),breed2,kategorik,,,0.003155237694573017
-SMOTENC (azınlık),color1,kategorik,,,0.1878418174169121
-SMOTENC (azınlık),color2,kategorik,,,0.1436684896928902
-SMOTENC (azınlık),coat_pattern,kategorik,,,0.12305427008834667
-SMOTENC (azınlık),found_area,kategorik,,,0.0997055111485065
-SMOTENC (azınlık),is_weekend,kategorik,,,0.03302482120319733
-SMOTENC (azınlık),is_mix,kategorik,,,0.027345393352965926
-SMOTENC (azınlık),is_domestic,kategorik,,,0.06583929322675641
-CTGAN (azınlık),age_days,sayısal,0.15986537652503158,0.1681121751094942,
-CTGAN (azınlık),dob_month,sayısal,0.06310475389145975,0.1511108341658973,
-CTGAN (azınlık),intake_year,sayısal,0.15124106015986538,0.282040067489461,
-CTGAN (azınlık),intake_month,sayısal,0.06962557846024398,0.12029331332484366,
-CTGAN (azınlık),intake_hour,sayısal,0.11611274716028608,0.17463328722497104,
-CTGAN (azınlık),intake_number,sayısal,0.022297013041649105,0.20057049881851435,
-CTGAN (azınlık),intake_type,kategorik,,,0.051114850652082405
-CTGAN (azınlık),intake_condition,kategorik,,,0.07951198990323938
-CTGAN (azınlık),intake_weekday,kategorik,,,0.12789230122002526
-CTGAN (azınlık),age_group,kategorik,,,0.052376945729911625
-CTGAN (azınlık),sex,kategorik,,,0.04270088346655445
-CTGAN (azınlık),intact_at_intake,kategorik,,,0.10748843079511994
-CTGAN (azınlık),breed1,kategorik,,,0.1718552797644089
-CTGAN (azınlık),breed2,kategorik,,,0.01388304585612113
-CTGAN (azınlık),color1,kategorik,,,0.11758519141775348
-CTGAN (azınlık),color2,kategorik,,,0.1015986537652503
-CTGAN (azınlık),coat_pattern,kategorik,,,0.05132519983172067
-CTGAN (azınlık),found_area,kategorik,,,0.04249053428691628
-CTGAN (azınlık),is_weekend,kategorik,,,0.061211611274716
-CTGAN (azınlık),is_mix,kategorik,,,0.0037862852334876306
-CTGAN (azınlık),is_domestic,kategorik,,,0.042280185107278066
-CTGAN (tam sentetik),age_days,sayısal,0.19690874444209186,0.12101612123940358,
-CTGAN (tam sentetik),dob_month,sayısal,0.10782341731950032,0.15950146105398127,
-CTGAN (tam sentetik),intake_year,sayısal,0.10549438915943254,0.23289065506128753,
-CTGAN (tam sentetik),intake_month,sayısal,0.06478932881643029,0.10407755634711659,
-CTGAN (tam sentetik),intake_hour,sayısal,0.1243912767308914,0.16004020230149882,
-CTGAN (tam sentetik),intake_number,sayısal,0.019320347236925772,0.13888679087230102,
-CTGAN (tam sentetik),intake_type,kategorik,,,0.11269320347236923
-CTGAN (tam sentetik),intake_condition,kategorik,,,0.016991319076857955
-CTGAN (tam sentetik),intake_weekday,kategorik,,,0.11909803091255558
-CTGAN (tam sentetik),age_group,kategorik,,,0.15922083421554098
-CTGAN (tam sentetik),sex,kategorik,,,0.015985602371374148
-CTGAN (tam sentetik),intact_at_intake,kategorik,,,0.07399957654033451
-CTGAN (tam sentetik),breed1,kategorik,,,0.21051238619521487
-CTGAN (tam sentetik),breed2,kategorik,,,0.014027101418589875
-CTGAN (tam sentetik),color1,kategorik,,,0.11994495024348932
-CTGAN (tam sentetik),color2,kategorik,,,0.1663137836121109
-CTGAN (tam sentetik),coat_pattern,kategorik,,,0.07818124073681981
-CTGAN (tam sentetik),found_area,kategorik,,,0.014609358458606812
-CTGAN (tam sentetik),is_weekend,kategorik,,,0.008945585432987513
-CTGAN (tam sentetik),is_mix,kategorik,,,0.010480626720304906
-CTGAN (tam sentetik),is_domestic,kategorik,,,0.07114122379843321
+SMOTENC (azınlık),age_days,sayısal,0.04661016949152541,0.08727915821508353,
+SMOTENC (azınlık),dob_month,sayısal,0.07062146892655363,0.13627211632085914,
+SMOTENC (azınlık),intake_year,sayısal,0.10969868173258002,0.16909485390858126,
+SMOTENC (azınlık),intake_month,sayısal,0.10404896421845578,0.1370410325201558,
+SMOTENC (azınlık),intake_hour,sayısal,0.0908662900188324,0.1501379908446112,
+SMOTENC (azınlık),intake_number,sayısal,0.004237288135593209,0.029198605065744024,
+SMOTENC (azınlık),days_since_prev,sayısal,0.032015065913371,0.03691236172586444,
+SMOTENC (azınlık),prev_stay_days,sayısal,0.03295668549905839,0.10042950152732981,
+SMOTENC (azınlık),litter_size,sayısal,0.0475517890772128,0.06218491652497895,
+SMOTENC (azınlık),occupancy,sayısal,0.030131826741996215,0.03388458442933772,
+SMOTENC (azınlık),intakes_7d,sayısal,0.02730696798493415,0.04209313137577165,
+SMOTENC (azınlık),loc_prev_count,sayısal,0.05084745762711873,0.038808359051858324,
+SMOTENC (azınlık),intake_type,kategorik,,,0.09557438794726933
+SMOTENC (azınlık),intake_condition,kategorik,,,0.10546139359698681
+SMOTENC (azınlık),intake_weekday,kategorik,,,0.02919020715630885
+SMOTENC (azınlık),age_group,kategorik,,,0.03625235404896419
+SMOTENC (azınlık),sex,kategorik,,,0.07768361581920902
+SMOTENC (azınlık),intact_at_intake,kategorik,,,0.054613935969868126
+SMOTENC (azınlık),breed1,kategorik,,,0.1718455743879473
+SMOTENC (azınlık),breed2,kategorik,,,0.0023540489642184404
+SMOTENC (azınlık),color1,kategorik,,,0.11393596986817325
+SMOTENC (azınlık),color2,kategorik,,,0.1906779661016949
+SMOTENC (azınlık),coat_pattern,kategorik,,,0.12146892655367235
+SMOTENC (azınlık),found_area,kategorik,,,0.07485875706214687
+SMOTENC (azınlık),prev_outcome,kategorik,,,0.032015065913371
+SMOTENC (azınlık),is_weekend,kategorik,,,0.004708097928436877
+SMOTENC (azınlık),is_mix,kategorik,,,0.027777777777777783
+SMOTENC (azınlık),is_domestic,kategorik,,,0.07909604519774013
+CTGAN (azınlık),age_days,sayısal,0.1647834274952919,0.12890556303629186,
+CTGAN (azınlık),dob_month,sayısal,0.08851224105461397,0.1239815083099586,
+CTGAN (azınlık),intake_year,sayısal,0.11629001883239176,0.21082890295833873,
+CTGAN (azınlık),intake_month,sayısal,0.045668549905838046,0.07940564918937754,
+CTGAN (azınlık),intake_hour,sayısal,0.13512241054613938,0.22644719318837367,
+CTGAN (azınlık),intake_number,sayısal,0.020244821092278764,0.13139372279584688,
+CTGAN (azınlık),days_since_prev,sayısal,0.020244821092278764,0.09560732446442755,
+CTGAN (azınlık),prev_stay_days,sayısal,0.010357815442561202,0.03656656258771302,
+CTGAN (azınlık),litter_size,sayısal,0.034369114877589424,0.11439678039972617,
+CTGAN (azınlık),occupancy,sayısal,0.07815442561205277,0.08144510022475088,
+CTGAN (azınlık),intakes_7d,sayısal,0.11016949152542366,0.14326916941738635,
+CTGAN (azınlık),loc_prev_count,sayısal,0.3427495291902072,0.18480585408552222,
+CTGAN (azınlık),intake_type,kategorik,,,0.12617702448210916
+CTGAN (azınlık),intake_condition,kategorik,,,0.04284369114877592
+CTGAN (azınlık),intake_weekday,kategorik,,,0.11299435028248589
+CTGAN (azınlık),age_group,kategorik,,,0.05602636534839929
+CTGAN (azınlık),sex,kategorik,,,0.02542372881355935
+CTGAN (azınlık),intact_at_intake,kategorik,,,0.025423728813559317
+CTGAN (azınlık),breed1,kategorik,,,0.07344632768361581
+CTGAN (azınlık),breed2,kategorik,,,0.00659133709981171
+CTGAN (azınlık),color1,kategorik,,,0.13276836158192087
+CTGAN (azınlık),color2,kategorik,,,0.1435969868173258
+CTGAN (azınlık),coat_pattern,kategorik,,,0.03342749529190206
+CTGAN (azınlık),found_area,kategorik,,,0.08757062146892657
+CTGAN (azınlık),prev_outcome,kategorik,,,0.04990583804143125
+CTGAN (azınlık),is_weekend,kategorik,,,0.0032956685499058724
+CTGAN (azınlık),is_mix,kategorik,,,0.012711864406779644
+CTGAN (azınlık),is_domestic,kategorik,,,0.0371939736346516
+CTGAN (tam sentetik),age_days,sayısal,0.18847030148889954,0.10297210630444248,
+CTGAN (tam sentetik),dob_month,sayısal,0.05743654956816613,0.11522359535561696,
+CTGAN (tam sentetik),intake_year,sayısal,0.07804800508663168,0.20125408360295613,
+CTGAN (tam sentetik),intake_month,sayısal,0.03809675197371909,0.06838106647043705,
+CTGAN (tam sentetik),intake_hour,sayısal,0.1800455677422773,0.3399995346682863,
+CTGAN (tam sentetik),intake_number,sayısal,0.009431462936470014,0.08050786643343326,
+CTGAN (tam sentetik),days_since_prev,sayısal,0.02018756954379275,0.062368939509686395,
+CTGAN (tam sentetik),prev_stay_days,sayısal,0.014094208657871032,0.053073032914537986,
+CTGAN (tam sentetik),litter_size,sayısal,0.11058125364277016,0.12840211248347932,
+CTGAN (tam sentetik),occupancy,sayısal,0.07052402903618926,0.14424654512649662,
+CTGAN (tam sentetik),intakes_7d,sayısal,0.07396810258040587,0.14106509596171268,
+CTGAN (tam sentetik),loc_prev_count,sayısal,0.2580405870820749,0.09749813915054184,
+CTGAN (tam sentetik),intake_type,kategorik,,,0.055635034175806716
+CTGAN (tam sentetik),intake_condition,kategorik,,,0.06697398399830441
+CTGAN (tam sentetik),intake_weekday,kategorik,,,0.1043819212631802
+CTGAN (tam sentetik),age_group,kategorik,,,0.1735813066285169
+CTGAN (tam sentetik),sex,kategorik,,,0.013882265670534626
+CTGAN (tam sentetik),intact_at_intake,kategorik,,,0.08467122344089442
+CTGAN (tam sentetik),breed1,kategorik,,,0.0563768346314841
+CTGAN (tam sentetik),breed2,kategorik,,,0.014518094632543894
+CTGAN (tam sentetik),color1,kategorik,,,0.1533407513378901
+CTGAN (tam sentetik),color2,kategorik,,,0.05091930270757169
+CTGAN (tam sentetik),coat_pattern,kategorik,,,0.06957028559317546
+CTGAN (tam sentetik),found_area,kategorik,,,0.08716155354209719
+CTGAN (tam sentetik),prev_outcome,kategorik,,,0.03677210830286651
+CTGAN (tam sentetik),is_weekend,kategorik,,,0.012186721771843406
+CTGAN (tam sentetik),is_mix,kategorik,,,0.009855348911142914
+CTGAN (tam sentetik),is_domestic,kategorik,,,0.050177502251894227
