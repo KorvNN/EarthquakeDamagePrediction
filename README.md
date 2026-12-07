@@ -17,10 +17,10 @@ Not: Efe, Zeynep'in yazdığı ön işleme ve MVI kodunu da sunumda anlatacak. O
 
 ## Veri
 
-İki Kaggle veri setini kullanıyoruz:
+1. **Ana veri:** Austin Animal Center'ın giriş ve çıkış kayıtları, Austin belediyesinin açık veri portalından: [Intakes](https://data.austintexas.gov/d/wter-evkm) ve [Outcomes](https://data.austintexas.gov/d/9t4d-g238). Ekim 2013 - Mayıs 2025 arası. Sadece kedileri alıyoruz: 69.324 giriş ve 69.399 çıkış kaydı. 01'de bunları eşleştiriyoruz; temizlik sonrası 68.502 kayıt kalıyor.
 
-1. **Ana veri:** [Austin Animal Center Shelter Intakes and Outcomes](https://www.kaggle.com/datasets/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes) (`aac_intakes_outcomes.csv`). 79.672 satır, 41 sütun, 2013-2018. Bunun içinden sadece kedileri alıyoruz (29.539 satır).
-2. **Özellik fikirleri için:** [meooowww](https://www.kaggle.com/datasets/ollieboettcher/meooowww). Aynı barınağın sadece kedileri içeren, özellik mühendisliği yapılmış sürümü. Buradaki cins ve renk ayrıştırma fikrini (`breed1/2`, `color1/2`, `coat_pattern`) aldık, ama bu özellikleri ana veriden kendi kodumuzla türetiyoruz.
+   Başlangıçta Kaggle'daki hazır sürümü ([Austin Animal Center Shelter Intakes and Outcomes](https://www.kaggle.com/datasets/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes)) kullandık. O sürüm aynı tabloların 2013-2018 arasını kapsıyor (29.500 kedi). Portal verisi 2,3 kat daha büyük. Eşleştirme yöntemimizi Kaggle sürümüyle karşılaştırdık; çakışan dönemde sonuçlar birebir aynı.
+2. **Özellik fikirleri için:** [meooowww](https://www.kaggle.com/datasets/ollieboettcher/meooowww). [meooowww](https://www.kaggle.com/datasets/ollieboettcher/meooowww). Aynı barınağın sadece kedileri içeren, özellik mühendisliği yapılmış bir sürümü. Buradaki cins ve renk ayrıştırma fikrini (`breed1/2`, `color1/2`, `coat_pattern`) aldık, ama bu özellikleri ana veriden kendi kodumuzla türetiyoruz.
 
 İkinci veri setini doğrudan kullanmama sebebimiz: barınağa giriş bilgileri (giriş türü, sağlık durumu) onda yok, ayrıca sonucu ele veren sütunlar içeriyor. Kısa bir denemede, sonucu ele veren sütunlar çıkarıldığında ana veri macro-F1 0,46, ikinci veri 0,35 verdi.
 
@@ -28,14 +28,14 @@ Not: Efe, Zeynep'in yazdığı ön işleme ve MVI kodunu da sunumda anlatacak. O
 
 | Sınıf | Ham sonuçlar | Kedi sayısı | Oran |
 |---|---|---|---|
-| Transfer | Transfer | 13.430 | %45,5 |
-| Adoption | Adoption | 12.667 | %43,0 |
-| Death | Euthanasia, Died, Disposal | 1.887 | %6,4 |
-| Return to Owner | Return to Owner, Rto-Adopt | 1.507 | %5,1 |
+| Adoption | Adoption | 35.433 | %51,7 |
+| Transfer | Transfer | 26.308 | %38,4 |
+| Death | Euthanasia, Died, Disposal | 3.663 | %5,3 |
+| Return to Owner | Return to Owner, Rto-Adopt | 3.098 | %4,5 |
 
-Sonucu `Missing` olan (kaybolan) 29 kedi veriden çıkarıldı.
+Sonucu belirsiz olan (`Missing`, `Relocate`) 57 kedi veriden çıkarıldı.
 
-Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran yaklaşık 1:1,3 olurdu ve ödevin dengesizlik şartını sağlamazdı. İlk denemelerde 6 sınıf kullandık. Ama Euthanasia ile Died kapıda ayırt edilemiyordu: ikisi de hasta ya da yaralı gelen kedilerde çok daha sık görülüyor. Died'ın F1'i 0,11'de kalıyordu. Bu yüzden ikisini "Death" (barınaktan canlı çıkamadı) olarak birleştirdik.
+Sadece "sahiplenildi mi, sahiplenilmedi mi" diye sorsaydık oran neredeyse 1:1 olurdu ve ödevin dengesizlik şartını sağlamazdı. İlk denemelerde 6 sınıf kullandık. Ama Euthanasia ile Died kapıda ayırt edilemiyordu: ikisi de hasta ya da yaralı gelen kedilerde çok daha sık görülüyor. Died'ın F1'i 0,11'de kalıyordu. Bu yüzden ikisini "Death" (barınaktan canlı çıkamadı) olarak birleştirdik.
 
 ### Kullanmadığımız sütunlar
 
@@ -43,11 +43,11 @@ Model, kedi barınağa girdiği anda tahmin yapıyor. O anda bilinemeyecek her b
 
 Bu yüzden şunları atıyoruz:
 
+- `name`: kedinin veritabanındaki **son** ismi. Barınak, sahiplendireceği kedilere içerideyken isim veriyor. Barınağın isim verdiği sokak kedilerinin %74'ü sahiplenilmiş, isimsizlerin %22'si. Kapıdaki bilgi değil, sonucu ele veriyor.
 - `outcome_subtype`: sonucun alt türü. "Partner" yazıyorsa sonuç her zaman Transfer.
 - `sex_upon_outcome`: kediler genelde sahiplenmeden önce kısırlaştırılıyor. Bunun yerine `sex_upon_intake` kullanıyoruz.
-- `outcome_datetime`, `outcome_hour`, `outcome_month` ve diğer çıkış zamanı sütunları
-- `age_upon_outcome*`, `time_in_shelter*`
-- Kimlik ve sabit sütunlar: `animal_id_*`, `count`
+- `outcome_datetime` ve ondan hesaplanan kalma süresi
+- `age_upon_outcome`
 
 Çıkış zamanı ve kalma süresi **bu** kalış için sızıntı. Ama aynı kedinin **önceki** kalışı giriş anında zaten bitmiş ve biliniyor. "Barınak geçmişi" özellikleri buradan türetiliyor: önceki kalışın sonucu ve süresi, aynı anda aynı adresten gelen kedi sayısı (yavru grubu), barınak doluluğu, son 7 günde gelen kedi sayısı ve aynı adresten daha önce gelen kedi sayısı.
 
@@ -62,23 +62,22 @@ pip install -r requirements.txt
 
 ### Veriyi indirme
 
-Veri dosyaları repoya eklenmiyor. İndirip `data/raw/` klasörüne açın:
+Veri dosyaları repoya eklenmiyor. Portaldan sadece kedileri indirin (yaklaşık 23 MB):
 
 ```bash
-curl -L -o data/raw/aac.zip https://www.kaggle.com/api/v1/datasets/download/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes
-curl -L -o data/raw/meow.zip https://www.kaggle.com/api/v1/datasets/download/ollieboettcher/meooowww
-cd data/raw && unzip -o aac.zip && unzip -o meow.zip
+curl -o data/raw/austin_cat_intakes.csv "https://data.austintexas.gov/resource/wter-evkm.csv?animal_type=Cat&\$limit=500000"
+curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/9t4d-g238.csv?animal_type=Cat&\$limit=500000"
 ```
 
 ## Ödev şartları ve nasıl karşılıyoruz
 
 | Şart | Bizde |
 |---|---|
-| En az 20.000 satır | ~29.500 kedi |
+| En az 20.000 satır | 68.502 kayıt |
 | En az 20 özellik, en az %30'u kategorik | 28 özellik, 13'ü kategorik (%46) |
-| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 42 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,2'ye çıkardık |
-| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 16 sütunun hepsinde en iyi (ya da eşit en iyi) doldurmayı yaptı, seçilen yöntem bu |
-| İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 4 sınıf (en büyük / en küçük = 9:1) |
+| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 125 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,2'ye çıkardık |
+| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 16 sütunun 14'ünde en iyi doldurmayı yaptı, seçilen yöntem bu (model skorundaki küçük farkın açıklaması 02'de) |
+| İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 4 sınıf (en büyük / en küçük = 11:1) |
 | 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |
 | Sentetik veri kalitesi | KS testi, Wasserstein mesafesi, korelasyon farkı, TSTR ve TRTR |
 | Model 1 | Perceptron |
@@ -99,7 +98,7 @@ cd data/raw && unzip -o aac.zip && unzip -o meow.zip
 
 | Notebook | Ne yapıyor | Kim |
 |---|---|---|
-| `01_data_cleaning.ipynb` | Veriyi yükleme, kedileri ayırma, kalite kontrolleri (tekrar eden satırlar, geçersiz değerler), barınak geçmişi özellikleri, sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 4 sınıfa indirme, %6 eksik veri ekleme, missingno grafiği | Zeynep |
+| `01_data_cleaning.ipynb` | Giriş ve çıkış kayıtlarını yükleyip eşleştirme, kalite kontrolleri, sağlık kodlarını yıllar arasında uyumlaştırma (tekrar eden satırlar, geçersiz değerler), barınak geçmişi özellikleri, sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 4 sınıfa indirme, %6 eksik veri ekleme, missingno grafiği | Zeynep |
 | `02_preprocessing_mvi.ipynb` | Train/test ayrımı, medyan/mod ile KNN ve MICE karşılaştırması, kategorik kodlama ve ölçekleme (sadece train'e fit), mutual information ile özelliklerin taşıdığı bilgi | Zeynep |
 | `03_synthetic_data.ipynb` | Train setinden SMOTENC ve CTGAN ile sentetik veri üretimi, KS/Wasserstein, KDE ve korelasyon farkı grafikleri, TSTR/TRTR | Zeynep |
 | `04_perceptron_lightgbm.ipynb` | Perceptron, LightGBM, Optuna, cross-validation, özellik önemleri | Efe |
