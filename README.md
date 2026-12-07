@@ -43,7 +43,7 @@ Model, kedi barınağa girdiği anda tahmin yapıyor. O anda bilinemeyecek her b
 
 Bu yüzden şunları atıyoruz:
 
-- `name`: kedinin veritabanındaki **son** ismi. Barınak, sahiplendireceği kedilere içerideyken isim veriyor. Barınağın isim verdiği sokak kedilerinin %74'ü sahiplenilmiş, isimsizlerin %22'si. Kapıdaki bilgi değil, sonucu ele veriyor.
+- `name`: kedinin veritabanındaki **son** ismi. Yıldızlı isimleri ("\*Luna") barınak, kedi içerideyken, sahiplendirmeye karar verince veriyor. Bu isimdeki sokak kedilerinin %74'ü sahiplenilmiş, isimsizlerin %22'si; yani sonucu ele veriyor. Yıldızsız isim ise sahibinin verdiği isim ve kapıda biliniyor (formda, tasmada ya da çipte). Onu `has_owner_name` (0/1) olarak kullanıyoruz.
 - `outcome_subtype`: sonucun alt türü. "Partner" yazıyorsa sonuç her zaman Transfer.
 - `sex_upon_outcome`: kediler genelde sahiplenmeden önce kısırlaştırılıyor. Bunun yerine `sex_upon_intake` kullanıyoruz.
 - `outcome_datetime` ve ondan hesaplanan kalma süresi
@@ -74,9 +74,9 @@ curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/
 | Şart | Bizde |
 |---|---|
 | En az 20.000 satır | 68.502 kayıt |
-| En az 20 özellik, en az %30'u kategorik | 28 özellik, 13'ü kategorik (%46) |
-| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 125 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,2'ye çıkardık |
-| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 16 sütunun 14'ünde en iyi doldurmayı yaptı, seçilen yöntem bu (model skorundaki küçük farkın açıklaması 02'de) |
+| En az 20 özellik, en az %30'u kategorik | 29 özellik, 13'ü kategorik (%45) |
+| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 125 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,0'a çıkardık |
+| Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 16 sütunun 13'ünde en iyi doldurmayı yaptı; model skorunda üç yöntem eşit, gerçeğe en yakın dolduran MICE seçildi |
 | İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 4 sınıf (en büyük / en küçük = 11:1) |
 | 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |
 | Sentetik veri kalitesi | KS testi, Wasserstein mesafesi, korelasyon farkı, TSTR ve TRTR |

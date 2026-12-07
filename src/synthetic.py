@@ -8,7 +8,7 @@ from src.preprocessing import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES, 
 
 # Sayısal görünen ama aslında kategori olan 0/1 sütunlar. SMOTENC bunları
 # kategorik olarak işlemezse "0,4 melez" gibi değerler üretir.
-BINARY_FEATURES = ["is_weekend", "is_mix", "is_domestic"]
+BINARY_FEATURES = ["is_weekend", "is_mix", "is_domestic", "has_owner_name"]
 # Tam sayı olması gereken sayısal sütunlar. Üretimden sonra yuvarlanır.
 INTEGER_FEATURES = ["dob_month", "intake_year", "intake_month", "intake_hour", "intake_number",
                     "days_since_prev", "litter_size", "occupancy", "intakes_7d", "loc_prev_count"]

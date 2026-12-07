@@ -18,7 +18,7 @@ CATEGORICAL_FEATURES = [
 ]
 NUMERIC_FEATURES = [
     "age_days", "dob_month", "intake_year", "intake_month", "intake_hour",
-    "intake_number", "is_weekend", "is_mix", "is_domestic",
+    "intake_number", "is_weekend", "is_mix", "is_domestic", "has_owner_name",
     # barınak geçmişi ve bağlam (01, bölüm 3)
     "days_since_prev", "prev_stay_days", "litter_size", "occupancy",
     "intakes_7d", "loc_prev_count",
