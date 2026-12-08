@@ -69,6 +69,18 @@ curl -o data/raw/austin_cat_intakes.csv "https://data.austintexas.gov/resource/w
 curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/9t4d-g238.csv?animal_type=Cat&\$limit=500000"
 ```
 
+## Sonuçlar (test seti, şu ana kadar)
+
+| Model | macro-F1 | weighted-F1 | ROC-AUC | PR-AUC |
+|---|---|---|---|---|
+| Referans: hep en sık sınıf | 0,170 | 0,353 | 0,500 | 0,250 |
+| Referans: rastgele | 0,250 | 0,424 | 0,501 | 0,251 |
+| Perceptron | 0,502 | 0,598 | 0,685 | 0,424 |
+| **LightGBM + Optuna + eşik ayarı** | **0,633** | **0,749** | **0,891** | **0,672** |
+| TabNet | (05) | | | |
+
+LightGBM sınıf bazında F1: Adoption 0,81, Transfer 0,73, Return to Owner 0,56, Death 0,43. Ayrıntılar ve yorumlar 04'te.
+
 ## Ödev şartları ve nasıl karşılıyoruz
 
 | Şart | Bizde |
@@ -101,7 +113,7 @@ curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/
 | `01_data_cleaning.ipynb` | Giriş ve çıkış kayıtlarını yükleyip eşleştirme, kalite kontrolleri, sağlık kodlarını yıllar arasında uyumlaştırma (tekrar eden satırlar, geçersiz değerler), barınak geçmişi özellikleri, sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 4 sınıfa indirme, %6 eksik veri ekleme, missingno grafiği | Zeynep |
 | `02_preprocessing_mvi.ipynb` | Train/test ayrımı, medyan/mod ile KNN ve MICE karşılaştırması, kategorik kodlama ve ölçekleme (sadece train'e fit), mutual information ile özelliklerin taşıdığı bilgi | Zeynep |
 | `03_synthetic_data.ipynb` | Train setinden SMOTENC ve CTGAN ile sentetik veri üretimi, KS/Wasserstein, KDE ve korelasyon farkı grafikleri, TSTR/TRTR | Zeynep |
-| `04_perceptron_lightgbm.ipynb` | Perceptron, LightGBM, Optuna, cross-validation, özellik önemleri | Efe |
+| `04_perceptron_lightgbm.ipynb` | Perceptron (öğrenme oranı ve ayar taraması, epoch takibi), LightGBM + Optuna (5 katlı gruplu CV), karar eşiği ayarı, class_weight / SMOTENC / CTGAN karşılaştırması, test sonuçları, özellik önemleri | Efe |
 | `05_tabnet.ipynb` | TabNet eğitimi, attention maskeleri | Şaide |
 | `06_evaluation.ipynb` | Tüm modellerin karşılaştırılması, ROC/PR eğrileri, confusion matrix'ler | Şaide |
 
@@ -136,8 +148,8 @@ save_predictions("lgbm", test["animal_id"], y_test, model.predict(X_test), score
 - [x] `01_data_cleaning.ipynb` (grupça gözden geçirilecek)
 - [x] `02_preprocessing_mvi.ipynb` (grupça gözden geçirilecek)
 - [x] `03_synthetic_data.ipynb` (grupça gözden geçirilecek)
-- [ ] **Şu an:** `04_perceptron_lightgbm.ipynb`
-- [ ] `05_tabnet.ipynb`
+- [x] `04_perceptron_lightgbm.ipynb`
+- [ ] **Şu an:** `05_tabnet.ipynb`
 - [ ] `06_evaluation.ipynb`
 - [ ] Sunum slaytları (Zeynep)
 - [ ] Kod savunması provası (Efe, Şaide)
@@ -149,7 +161,7 @@ save_predictions("lgbm", test["animal_id"], y_test, model.predict(X_test), score
 data/raw/          indirilen ham CSV'ler (repoda yok)
 data/processed/    notebook'ların ürettiği temiz veri (repoda yok, 01 çalıştırılınca oluşur)
 figures/           notebook'ların ürettiği grafikler
-reports/           sonuç tabloları (sentetik veri kalitesi, TSTR/TRTR)
+reports/           sonuç tabloları (sentetik veri kalitesi, TSTR/TRTR, model karşılaştırmaları, test metrikleri)
 notebooks/         01'den 06'ya notebook'lar
 src/               notebook'ların ortak kullandığı kod (sütun listeleri, imputer, kodlama, sentetik veri, metrikler)
 models/preds/      her modelin test tahminleri (ortak format)

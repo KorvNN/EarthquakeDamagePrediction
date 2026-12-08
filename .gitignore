@@ -21,3 +21,7 @@ models/*.db
 models/*.pkl
 models/*.zip
 models/tabnet*/
+# LightGBM modeli çok büyük (~90 MB), notebook 04 yeniden üretir
+models/lightgbm.txt
+# Optuna sonucu küçük ve 35 dakikalık aramayı atlatıyor, repoda tutulur
+!models/optuna_study.pkl
