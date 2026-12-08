@@ -25,3 +25,6 @@ models/tabnet*/
 models/lightgbm.txt
 # Optuna sonucu küçük ve 35 dakikalık aramayı atlatıyor, repoda tutulur
 !models/optuna_study.pkl
+
+# CatBoost'un eğitim logları
+catboost_info/

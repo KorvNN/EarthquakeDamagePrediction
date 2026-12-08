@@ -113,7 +113,7 @@ LightGBM sınıf bazında F1: Adoption 0,82, Transfer 0,74, Return to Owner 0,56
 | `01_data_cleaning.ipynb` | Giriş ve çıkış kayıtlarını yükleyip eşleştirme, kalite kontrolleri, sağlık kodlarını yıllar arasında uyumlaştırma (tekrar eden satırlar, geçersiz değerler), barınak geçmişi özellikleri, sonucu ele veren sütunları atma, cins/renk özelliklerini türetme, hedefi 4 sınıfa indirme, %6 eksik veri ekleme, missingno grafiği | Zeynep |
 | `02_preprocessing_mvi.ipynb` | Train/test ayrımı, medyan/mod ile KNN ve MICE karşılaştırması, kategorik kodlama ve ölçekleme (sadece train'e fit), mutual information ile özelliklerin taşıdığı bilgi | Zeynep |
 | `03_synthetic_data.ipynb` | Train setinden SMOTENC ve CTGAN ile sentetik veri üretimi, KS/Wasserstein, KDE ve korelasyon farkı grafikleri, TSTR/TRTR | Zeynep |
-| `04_perceptron_lightgbm.ipynb` | Perceptron (öğrenme oranı ve ayar taraması, epoch takibi), LightGBM + Optuna (5 katlı gruplu CV), karar eşiği ayarı, class_weight / SMOTENC / CTGAN karşılaştırması, test sonuçları, özellik önemleri | Efe |
+| `04_perceptron_lightgbm.ipynb` | Perceptron (öğrenme oranı ve ayar taraması, epoch takibi), LightGBM'in XGBoost ve CatBoost ile karşılaştırılması, LightGBM + Optuna (5 katlı gruplu CV), karar eşiği ayarı, class_weight / SMOTENC / CTGAN karşılaştırması, test sonuçları, özellik önemleri | Efe |
 | `05_tabnet.ipynb` | TabNet eğitimi, attention maskeleri | Şaide |
 | `06_evaluation.ipynb` | Tüm modellerin karşılaştırılması, ROC/PR eğrileri, confusion matrix'ler | Şaide |
 
