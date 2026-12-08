@@ -1,4 +1,4 @@
-"""Notebook'ların ortak kullandığı sütun listeleri ve ön işleme araçları."""
+"""Sütun listeleri, eksik veri doldurma ve kodlama. Bütün notebook'lar buradan alıyor."""
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -14,43 +14,50 @@ CATEGORICAL_FEATURES = [
     "intake_type", "intake_condition", "intake_weekday", "age_group",
     "sex", "intact_at_intake",
     "breed1", "breed2", "color1", "color2", "coat_pattern", "found_area",
-    "prev_outcome",
+    "prev_outcome", "condition_detail",
 ]
 NUMERIC_FEATURES = [
     "age_days", "dob_month", "intake_year", "intake_month", "intake_hour",
     "intake_number", "is_weekend", "is_mix", "is_domestic", "has_owner_name",
-    # barınak geçmişi ve bağlam (01, bölüm 3)
+    # 01'in 3. bölümünde barınak kayıtlarından çıkardıklarımız
     "days_since_prev", "prev_stay_days", "litter_size", "occupancy",
     "intakes_7d", "loc_prev_count",
+    "recent_adoption_share", "recent_transfer_share", "recent_death_share",
+    "loc_prev_adoption_share", "loc_prev_transfer_share", "loc_prev_death_share",
 ]
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
 
-# Nadir kategorilerin toplandığı sütunlar
+# Bu sütunlarda az görülen kategorileri "Other" altında topluyoruz
 RARE_GROUP_COLUMNS = [
-    "intake_condition", "breed1", "breed2", "color1", "color2", "coat_pattern",
+    "intake_condition", "condition_detail", "breed1", "breed2", "color1", "color2",
+    "coat_pattern",
 ]
 
-# Aynı ham sütundan türetilmiş özellikler. Ham bilgi kaybolunca hepsi birlikte
-# eksik olur, bu yüzden MICE'ta birbirlerini tahmin etmek için kullanılmazlar.
+# Aynı bilgiden çıkan sütunlar. 01'de hep birlikte boşalttık, o yüzden MICE'ta
+# birini doldururken diğerlerini kullanmıyoruz (onlar da boş).
 SOURCE_GROUPS = {
     "breed": ["breed1", "breed2", "is_mix", "is_domestic"],
     "color": ["color1", "color2", "coat_pattern"],
     "sex": ["sex", "intact_at_intake"],
     "age": ["age_days", "dob_month"],
-    "location": ["found_area", "litter_size", "loc_prev_count"],
+    "condition": ["intake_condition", "condition_detail"],
+    "location": ["found_area", "litter_size", "loc_prev_count", "loc_prev_adoption_share",
+                 "loc_prev_transfer_share", "loc_prev_death_share"],
 }
+
+LOC_SHARE_COLUMNS = ["loc_prev_adoption_share", "loc_prev_transfer_share", "loc_prev_death_share"]
 
 AGE_BINS = [-1, 180, 2 * 365, 10 * 365, np.inf]
 AGE_LABELS = ["kitten", "young", "adult", "senior"]
 
 
 def age_to_group(age_days):
-    """Gün cinsinden yaşı 01'deki yaş gruplarına çevirir."""
+    """Yaşı (gün) kitten / young / adult / senior grubuna çevirir."""
     return pd.cut(age_days, bins=AGE_BINS, labels=AGE_LABELS).astype(object)
 
 
 def find_rare_categories(train, columns, min_count=30):
-    """Train setinde `min_count`'tan az görülen kategorileri sütun bazında bulur."""
+    """Train'de `min_count`'tan az geçen kategorileri bulur."""
     rare = {}
     for col in columns:
         counts = train[col].value_counts()
@@ -59,7 +66,7 @@ def find_rare_categories(train, columns, min_count=30):
 
 
 def group_rare_categories(df, rare):
-    """Nadir kategorileri "Other" olarak değiştirir. NaN'lara dokunmaz."""
+    """Az geçen kategorileri "Other" yapar. Boş hücrelere dokunmaz."""
     df = df.copy()
     for col, values in rare.items():
         df.loc[df[col].isin(values), col] = "Other"
@@ -67,20 +74,17 @@ def group_rare_categories(df, rare):
 
 
 class MixedTypeImputer(BaseEstimator, TransformerMixin):
-    """Kategorik ve sayısal sütunları birlikte dolduran imputer.
+    """Boş hücreleri doldurur. Kategorik ve sayısal sütunlarla birlikte çalışır.
 
     method:
-        "simple": sayısal sütunlara medyan, kategoriklere mod (en sık değer)
-        "knn":    en benzer `n_neighbors` kediye bakarak doldurur (KNNImputer)
-        "mice":   her eksik sütunu diğer sütunlardan tahmin eden modellerle,
-                  `max_iter` tur boyunca sırayla doldurur
+        "simple": sayılarda medyan, kategorilerde en sık değer
+        "knn":    en çok benzeyen 5 kedinin değerine bakar
+        "mice":   her boş sütunu diğer sütunlardan tahmin eder, bunu birkaç tur tekrarlar
 
-    Ortak kurallar:
-    - Her şey sadece fit'e verilen veriden (train) öğrenilir.
-    - Yaş çok çarpık olduğu için logaritmik ölçekte doldurulur. Gün
-      cinsinden 3 yavru ve 2 yetişkin komşunun ortalaması anlamsız bir
-      "orta yaş" verir. Aynı adresten gelen kedi sayısı da öyle.
-    - `age_group` doldurulmaz, doldurulmuş yaştan yeniden hesaplanır.
+    Her şeyi sadece train'den öğreniyor. Yaşı ve adresten gelen kedi sayısını
+    log ölçeğinde dolduruyoruz: 3 yavru ile 2 yetişkinin gün olarak ortalaması
+    saçma bir "orta yaş" çıkarıyor. `age_group`'u doldurmuyoruz, yaştan
+    yeniden hesaplıyoruz.
     """
 
     LOG_COLUMNS = ["age_days", "loc_prev_count"]
@@ -130,26 +134,27 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         else:
             out = self._transform_mice(X)
 
-        # Doldurulmuş değerleri geçerli aralığa çek
+        # Doldurulan değerler bazen aralık dışına taşıyor, geri çekiyoruz
         out["age_days"] = out["age_days"].clip(lower=0)
         out["dob_month"] = out["dob_month"].round().clip(1, 12)
         for col in ["is_mix", "is_domestic"]:
             out[col] = out[col].round().clip(0, 1)
         out["litter_size"] = out["litter_size"].round().clip(lower=1)
         out["loc_prev_count"] = out["loc_prev_count"].round().clip(lower=0)
+        for col in LOC_SHARE_COLUMNS:
+            out[col] = out[col].clip(0, 1)
 
-        # age_group, yaşın kendisinden yeniden hesaplanır
+        # Yaş grubu boşsa yaştan hesapla
         missing_group = out["age_group"].isna()
         out.loc[missing_group, "age_group"] = age_to_group(out.loc[missing_group, "age_days"])
         return out
 
     # ------------------------------------------------------------ KNN
-    # KNN sayılarla çalışır. Kategorik sütunlar one-hot'a çevrilir:
-    # "Stray" -> intake_type=Stray kolonunda 1, diğerlerinde 0. Eksik hücre
-    # o sütunun bütün one-hot kolonlarında NaN olur. Doldurulunca her
-    # kolonda 5 komşunun ortalaması, yani o kategorinin komşular arasındaki
-    # oranı çıkar. En yüksek orana sahip kategori, komşuların en sık değeridir.
-    # Sayısal sütunlar 0-1 arasına ölçeklenir, yoksa yaş (0-8000) mesafeyi ezer.
+    # KNN sadece sayılarla çalışıyor, o yüzden kategorileri one-hot yapıyoruz.
+    # Boş hücre, o sütunun bütün one-hot kolonlarında NaN oluyor. KNN bunları
+    # 5 komşunun ortalamasıyla dolduruyor; en yüksek çıkan kolon, komşular
+    # arasında en sık görülen kategori oluyor.
+    # Sayıları 0-1 arasına çekiyoruz, yoksa yaş (0-8000) mesafeyi tek başına belirliyor.
 
     def _fit_knn(self, X):
         numeric = self._log_numeric(X)
@@ -194,24 +199,22 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         return out
 
     # ------------------------------------------------------------ MICE
-    # 1. Bütün boşluklar önce basit yöntemle (medyan/mod) geçici doldurulur.
-    # 2. Eksik değeri olan her sütun için sırayla bir model eğitilir:
-    #    o sütunun dolu olduğu satırlarda, diğer bütün sütunlardan o sütunu
-    #    tahmin et. Kategorik ve 0/1 sütunlar için sınıflandırıcı, diğer
-    #    sayısal sütunlar için regresyon.
-    #    Sonra o sütunun boş hücreleri bu modelin tahminiyle güncellenir.
-    #    Tahminde aynı ham sütundan türetilmiş "kardeş" sütunlar kullanılmaz
-#    (örneğin breed1 tahmin edilirken is_domestic). Bunlar her zaman birlikte
-#    eksik oldukları için birbirlerinin uydurma değerlerinden beslenir ve
-#    turlar ilerledikçe hata büyür.
-# 3. 2. adım `max_iter` tur tekrarlanır. Her turda tahminler, bir önceki
-    #    turda düzelmiş diğer sütunları kullandığı için iyileşir.
-    # Model olarak HistGradientBoosting kullanılır: hızlı ve kategorik
-    # sütunları doğrudan işleyebiliyor. sklearn'in IterativeImputer'ı sadece
-    # regresyon yapabildiği için bu döngüyü kendimiz yazdık.
+    # 1. Önce bütün boşlukları medyan / en sık değerle geçici olarak dolduruyoruz.
+    # 2. Boşluğu olan her sütun için bir model eğitiyoruz: sütunun dolu olduğu
+    #    satırlarda, diğer sütunlara bakıp bu sütunu tahmin et. Sonra boş
+    #    hücrelere modelin tahminini yazıyoruz. Kategori ve 0/1 sütunlarda
+    #    sınıflandırıcı, diğer sayılarda regresyon kullanıyoruz.
+    #    Aynı bilgiden çıkan sütunları kullanmıyoruz (breed1'i doldururken
+    #    is_domestic gibi): onlar da aynı satırda boş, sadece birbirlerinin
+    #    uydurma değerini kopyalarlar.
+    # 3. 2. adımı `max_iter` tur tekrarlıyoruz. Her turda diğer sütunlar biraz
+    #    daha düzelmiş olduğu için tahminler de iyileşiyor.
+    # Model HistGradientBoosting: hızlı ve kategorileri doğrudan alıyor.
+    # sklearn'in IterativeImputer'ı kategori tahmin edemediği için döngüyü
+    # kendimiz yazdık.
 
     def _codes(self, X):
-        """Her sütunu sayıya çevirir: kategoriler kod numarasına, yaş log'a."""
+        """Her şeyi sayıya çevirir: kategoriler numaraya, yaş log'a."""
         cat_cols, num_cols = self._columns()
         matrix = self._log_numeric(X)[num_cols]
         for col in cat_cols:
@@ -234,8 +237,8 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         is_cat = [p in cat_cols for p in predictors]
         params = dict(max_iter=50, categorical_features=is_cat,
                       early_stopping=False, random_state=self.random_state)
-        # 0/1 sütunlar da sınıflandırıcıyla tahmin edilir; regresyon 0,6 gibi
-        # ara değerler üretir ve diğer sütunların tahminini bozar
+        # 0/1 sütunları da sınıflandırıcıyla tahmin ediyoruz, regresyon 0,6 gibi
+        # ara değerler veriyor
         if target in cat_cols or target in self.BINARY_COLUMNS:
             return HistGradientBoostingClassifier(**params)
         return HistGradientBoostingRegressor(**params)
@@ -270,7 +273,7 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         missing = matrix.isna()
         matrix = self._initial_fill(matrix)
 
-        # Eğitimdeki modelleri aynı sırayla tekrar uygula (yeniden eğitmeden)
+        # Train'de eğittiğimiz modelleri aynı sırayla uyguluyoruz, yeniden eğitmiyoruz
         for col, predictors, model in self.mice_steps_:
             if missing[col].any():
                 matrix.loc[missing[col], col] = model.predict(matrix.loc[missing[col], predictors])
@@ -292,12 +295,10 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
 
 
 def build_model_preprocessor(kind):
-    """Modele girmeden önceki kodlama ve ölçekleme adımı.
+    """Modele girmeden önce kodlama ve ölçekleme.
 
-    kind="linear": Perceptron gibi doğrusal modeller için.
-        Kategorikler one-hot, sayısallar RobustScaler ile ölçeklenir.
-    kind="tree": LightGBM gibi ağaç modelleri için.
-        Kategorikler tam sayı koduna çevrilir, ölçekleme yapılmaz.
+    "linear" (Perceptron): kategoriler one-hot, sayılar RobustScaler.
+    "tree" (ağaç modeller): kategoriler numaraya çevrilir, ölçekleme yok.
     """
     if kind == "linear":
         return ColumnTransformer([

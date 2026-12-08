@@ -1,21 +1,21 @@
 {
   "params": {
-    "learning_rate": 0.011729155268420409,
-    "num_leaves": 245,
-    "min_child_samples": 17,
-    "subsample": 0.7625807199083938,
-    "colsample_bytree": 0.4965158673004881,
-    "reg_lambda": 0.10438016747242089,
-    "cat_smooth": 17.76641653003976,
+    "learning_rate": 0.014140793791202496,
+    "num_leaves": 223,
+    "min_child_samples": 35,
+    "subsample": 0.7475365928268545,
+    "colsample_bytree": 0.5810708250889812,
+    "reg_lambda": 3.379850598075691,
+    "cat_smooth": 71.56418694420951,
     "subsample_freq": 1,
     "random_state": 42,
     "verbose": -1
   },
-  "n_estimators": 835,
+  "n_estimators": 888,
   "class_weights": {
     "Adoption": 1.0,
-    "Death": 2.8,
-    "Return to Owner": 4.0,
+    "Death": 2.9,
+    "Return to Owner": 2.8,
     "Transfer": 1.0
   }
 }

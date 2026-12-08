@@ -1,30 +1,34 @@
-"""Sentetik veri üretimi (SMOTENC, CTGAN) ve kalite ölçümü için ortak araçlar."""
+"""03 için: SMOTENC ve CTGAN ile sentetik veri üretme, sonra kalitesini ölçme."""
 import numpy as np
 import pandas as pd
 from imblearn.over_sampling import SMOTENC
 from scipy.stats import ks_2samp, wasserstein_distance
 
-from src.preprocessing import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES, TARGET, age_to_group
+from src.preprocessing import (
+    CATEGORICAL_FEATURES, FEATURES, LOC_SHARE_COLUMNS, NUMERIC_FEATURES, TARGET, age_to_group,
+)
 
-# Sayısal görünen ama aslında kategori olan 0/1 sütunlar. SMOTENC bunları
-# kategorik olarak işlemezse "0,4 melez" gibi değerler üretir.
+# 0/1 sütunlar. Sayı gibi duruyorlar ama kategori olarak vermezsek SMOTENC
+# "0,4 melez" gibi değerler üretiyor.
 BINARY_FEATURES = ["is_weekend", "is_mix", "is_domestic", "has_owner_name"]
-# Tam sayı olması gereken sayısal sütunlar. Üretimden sonra yuvarlanır.
+# Tam sayı olması gereken sütunlar, üretimden sonra yuvarlıyoruz
 INTEGER_FEATURES = ["dob_month", "intake_year", "intake_month", "intake_hour", "intake_number",
                     "days_since_prev", "litter_size", "occupancy", "intakes_7d", "loc_prev_count"]
-# Kalite ölçümünde sayısal kabul edilen sütunlar (KS ve Wasserstein bunlarda).
+# 0 ile 1 arası oran sütunları
+RECENT_SHARE_COLUMNS = ["recent_adoption_share", "recent_transfer_share", "recent_death_share"]
+SHARE_FEATURES = RECENT_SHARE_COLUMNS + LOC_SHARE_COLUMNS
+# Kalite ölçümünde sayı gibi karşılaştırılanlar (KS, Wasserstein)
 CONTINUOUS_FEATURES = [c for c in NUMERIC_FEATURES if c not in BINARY_FEATURES]
-# Kalite ölçümünde kategorik kabul edilen sütunlar (TVD bunlarda).
+# Kalite ölçümünde kategori gibi karşılaştırılanlar (TVD)
 DISCRETE_FEATURES = CATEGORICAL_FEATURES + BINARY_FEATURES
 
 
 def target_counts(y, share=0.25, max_factor=10):
-    """Her sınıfın artırma sonrası hedef sayısı.
+    """Her sınıf kaç örneğe çıkarılacak.
 
-    Azınlık sınıfları en büyük sınıfın `share` oranına çıkarılır, ama hiçbir
-    sınıf kendi boyutunun `max_factor` katından fazla büyütülmez. Örneğin
-    50 örneklik bir sınıftan 2000 örnek üretmek, aynı 50 kediyi sürekli
-    tekrar etmek gibi olur. Zaten büyük olan sınıflara dokunulmaz.
+    Küçük sınıfları en büyük sınıfın `share` oranına çıkarıyoruz, ama en fazla
+    kendi boyutunun `max_factor` katına. 50 kediden 2000 kedi üretmek aynı 50
+    kediyi tekrar tekrar kopyalamak gibi olur. Büyük sınıflara dokunmuyoruz.
     """
     counts = pd.Series(y).value_counts()
     goal = int(counts.max() * share)
@@ -32,14 +36,13 @@ def target_counts(y, share=0.25, max_factor=10):
 
 
 def fix_types(df):
-    """Üretilen satırları geçerli hale getirir.
+    """Üretilen satırlardaki saçma değerleri düzeltir.
 
-    Tam sayı sütunlar yuvarlanır ve gerçek verideki aralığa sıkıştırılır.
-    `age_group`, `is_weekend` ve `is_domestic` başka sütunlardan türetildiği
-    için yeniden hesaplanır. Böylece "yaş 5 yıl ama grup kitten" ya da
-    "cins Siamese ama is_domestic=1" gibi çelişkiler oluşmaz. (SMOTENC her
-    kategorik sütunu ayrı ayrı doldurduğu için bu çelişkileri üretebiliyor.)
-    İlk kez gelen kedilerde önceki kalış sütunları -1 yapılır.
+    Tam sayıları yuvarlıyor, değerleri geçerli aralığa çekiyor. `age_group`,
+    `is_weekend` ve `is_domestic`'i diğer sütunlardan yeniden hesaplıyor,
+    çünkü SMOTENC her sütunu ayrı ürettiği için "5 yaşında ama kitten" gibi
+    çelişkiler çıkabiliyor. İlk kez gelen kedide önceki kalış sütunları -1,
+    adresinden daha önce kedi çıkmamışsa adres oranları 0 (01'deki kurallar).
     """
     df = df.copy()
     df["age_days"] = df["age_days"].clip(lower=0).round()
@@ -51,9 +54,11 @@ def fix_types(df):
     df["litter_size"] = df["litter_size"].round().clip(lower=1)
     for col in ["occupancy", "intakes_7d", "loc_prev_count"]:
         df[col] = df[col].round().clip(lower=0)
+    for col in SHARE_FEATURES:
+        df[col] = df[col].clip(0, 1).round(3)
+    df.loc[df["loc_prev_count"] == 0, LOC_SHARE_COLUMNS] = 0
     df["days_since_prev"] = df["days_since_prev"].round().clip(lower=-1)
     df["prev_stay_days"] = df["prev_stay_days"].clip(lower=-1).round(1)
-    # İlk kez gelen kedinin önceki kalışı yok: -1 (01'deki kural)
     first = df["prev_outcome"] == "first_visit"
     df.loc[first, ["days_since_prev", "prev_stay_days"]] = -1
     df["age_group"] = age_to_group(df["age_days"])
@@ -63,10 +68,10 @@ def fix_types(df):
 
 
 def smote_oversample(train, counts, k_neighbors=5, random_state=42):
-    """SMOTENC ile azınlık sınıflarını `counts`'taki sayılara çıkarır.
+    """SMOTENC ile küçük sınıfları `counts`'taki sayılara çıkarır.
 
-    Dönen tablo: gerçek satırlar + sentetik satırlar. `is_synthetic` kolonu
-    hangisinin hangisi olduğunu gösterir.
+    Gerçek ve sentetik satırları birlikte döndürüyor, `is_synthetic` hangisi
+    olduğunu söylüyor.
     """
     discrete = DISCRETE_FEATURES
     smote = SMOTENC(
@@ -79,7 +84,7 @@ def smote_oversample(train, counts, k_neighbors=5, random_state=42):
     X[discrete] = X[discrete].astype(str)
     X_res, y_res = smote.fit_resample(X, train[TARGET])
 
-    # fit_resample önce gerçek satırları, sonra sentetikleri döndürür
+    # fit_resample önce gerçek satırları, sonra sentetikleri veriyor
     synthetic = X_res.iloc[len(train):].copy()
     for col in BINARY_FEATURES:
         synthetic[col] = synthetic[col].astype(float).astype(int)
@@ -93,7 +98,7 @@ def smote_oversample(train, counts, k_neighbors=5, random_state=42):
 
 
 def ctgan_metadata(df):
-    """CTGAN'a hangi sütunun kategorik, hangisinin sayısal olduğunu söyler."""
+    """CTGAN'a hangi sütun kategori, hangisi sayı onu söylüyoruz."""
     from sdv.metadata import Metadata
 
     metadata = Metadata.detect_from_dataframes({"cats": df}, infer_keys=None)
@@ -101,7 +106,7 @@ def ctgan_metadata(df):
                                     "intake_year", "intake_number"]:
         metadata.update_column(col, sdtype="categorical")
     for col in ["age_days", "intake_hour", "days_since_prev", "prev_stay_days",
-                "litter_size", "occupancy", "intakes_7d", "loc_prev_count"]:
+                "litter_size", "occupancy", "intakes_7d", "loc_prev_count"] + SHARE_FEATURES:
         metadata.update_column(col, sdtype="numerical")
     return metadata
 
@@ -109,13 +114,12 @@ def ctgan_metadata(df):
 # ------------------------------------------------------------ kalite ölçümü
 
 def match_class_mix(real, reference, random_state=42):
-    """Gerçek satırlardan, `reference` ile aynı sınıf karışımına sahip bir örneklem.
+    """Gerçek veriden, `reference` ile aynı sınıf oranlarında örnek çeker.
 
-    Sentetik azınlık satırlarının çoğu Died sınıfından, gerçek azınlık
-    satırlarının çoğu ise Euthanasia ve RTO'dan. Doğrudan karşılaştırırsak
-    "sentetik veri kötü" değil "sınıf karışımı farklı" sonucunu ölçeriz.
-    Bu yüzden gerçek veriden her sınıf için sentetikteki kadar satır
-    (gerekirse tekrarlı) çekip öyle karşılaştırıyoruz.
+    Sentetik satırlar en çok küçük sınıflardan üretildiği için sınıf oranları
+    gerçek veriden farklı. Doğrudan karşılaştırırsak sentetik verinin kalitesini
+    değil bu farkı ölçmüş oluruz. O yüzden gerçek veriden her sınıftan
+    sentetikteki kadar satır çekip öyle karşılaştırıyoruz.
     """
     parts = []
     for cls, n in reference[TARGET].value_counts().items():
@@ -125,24 +129,22 @@ def match_class_mix(real, reference, random_state=42):
 
 
 def _as_category(series):
-    """Kategoriyi metne çevirir. Sayısal sütunlarda 1 ile 1.0 aynı kategori sayılsın diye
-    önce ondalıklıya çevrilir."""
+    """Metne çevirir. Önce float yapıyoruz ki 1 ile 1.0 aynı kategori sayılsın."""
     if pd.api.types.is_numeric_dtype(series):
         series = series.astype(float)
     return series.astype(str)
 
 
 def fidelity_table(real, synthetic):
-    """Sütun bazında gerçek ve sentetik dağılımların farkı. Hepsinde küçük iyi.
+    """Her sütunda gerçek ve sentetik veri ne kadar farklı. Hepsinde küçük iyi.
 
-    Sayısal sütunlar:
-      KS istatistiği: iki birikimli dağılım arasındaki en büyük dikey fark (0-1).
-      Wasserstein: bir dağılımı diğerine çevirmek için gereken ortalama
-      "taşıma" miktarı. Sütunlar karşılaştırılabilsin diye gerçek verinin
-      standart sapmasına bölünür.
-    Kategorik sütunlar:
-      TVD (Total Variation Distance): kategori oranları arasındaki farkların
-      toplamının yarısı (0-1). 0 = oranlar birebir aynı.
+    Sayı sütunları:
+      KS: iki dağılım arasındaki en büyük fark (0-1).
+      Wasserstein: birini diğerine çevirmek için değerleri ortalama ne kadar
+      kaydırmak gerekiyor. Sütunlar kıyaslanabilsin diye standart sapmaya bölüyoruz.
+    Kategori sütunları:
+      TVD: kategori oranlarının farklarının toplamının yarısı (0-1).
+      0 ise oranlar birebir aynı.
     """
     rows = []
     for col in CONTINUOUS_FEATURES:
@@ -183,13 +185,13 @@ def _correlation_ratio(categories, values):
 
 
 def association_matrix(df, columns=None):
-    """Karışık veri için ilişki matrisi. Değerler 0 (ilişki yok) ile 1 arasında.
+    """Sütunlar arası ilişki, 0 (ilişki yok) ile 1 arası.
 
-    Kategorik sütunlarda Pearson korelasyonu anlamsız ("Stray" ile "tabby"
-    arasında sayısal bir sıra yok). Bu yüzden sütun türüne göre:
-      sayısal - sayısal:     |Pearson korelasyonu|
-      kategorik - kategorik: Cramér's V
-      kategorik - sayısal:   correlation ratio (eta)
+    Kategorilerde normal korelasyon çalışmıyor ("Stray" ile "tabby" arasında
+    sıra yok). O yüzden sütun türüne göre farklı ölçü kullanıyoruz:
+      sayı - sayı:           |Pearson korelasyonu|
+      kategori - kategori:   Cramér's V
+      kategori - sayı:       correlation ratio (eta)
     """
     columns = columns or (FEATURES + [TARGET])
     discrete = set(DISCRETE_FEATURES + [TARGET])

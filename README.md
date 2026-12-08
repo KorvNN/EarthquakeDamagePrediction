@@ -49,7 +49,7 @@ Bu yüzden şunları atıyoruz:
 - `outcome_datetime` ve ondan hesaplanan kalma süresi
 - `age_upon_outcome`
 
-Çıkış zamanı ve kalma süresi **bu** kalış için sızıntı. Ama aynı kedinin **önceki** kalışı giriş anında zaten bitmiş ve biliniyor. "Barınak geçmişi" özellikleri buradan türetiliyor: önceki kalışın sonucu ve süresi, aynı anda aynı adresten gelen kedi sayısı (yavru grubu), barınak doluluğu, son 7 günde gelen kedi sayısı ve aynı adresten daha önce gelen kedi sayısı.
+Çıkış zamanı ve kalma süresi **bu** kalış için sızıntı. Ama aynı kedinin **önceki** kalışı giriş anında zaten bitmiş ve biliniyor. "Barınak geçmişi" özellikleri buradan türetiliyor: önceki kalışın sonucu ve süresi, aynı anda aynı adresten gelen kedi sayısı (yavru grubu), barınak doluluğu, son 7 günde gelen kedi sayısı, son 14 günde barınaktan çıkan kedilerin sonuç oranları, aynı adresten daha önce gelen kedi sayısı ve bu kedilerin sonuç oranları. Hepsinde sadece kedinin girişinden önce biten çıkışlar sayılıyor.
 
 ### Kurulum
 
@@ -75,19 +75,19 @@ curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/
 |---|---|---|---|---|
 | Referans: hep en sık sınıf | 0,170 | 0,353 | 0,500 | 0,250 |
 | Referans: rastgele | 0,250 | 0,424 | 0,501 | 0,251 |
-| Perceptron | 0,502 | 0,598 | 0,685 | 0,424 |
-| **LightGBM + Optuna + eşik ayarı** | **0,633** | **0,749** | **0,891** | **0,672** |
+| Perceptron | 0,502 | 0,600 | 0,696 | 0,428 |
+| **LightGBM + Optuna + eşik ayarı** | **0,640** | **0,757** | **0,895** | **0,678** |
 | TabNet | (05) | | | |
 
-LightGBM sınıf bazında F1: Adoption 0,81, Transfer 0,73, Return to Owner 0,56, Death 0,43. Ayrıntılar ve yorumlar 04'te.
+LightGBM sınıf bazında F1: Adoption 0,82, Transfer 0,74, Return to Owner 0,56, Death 0,44. Ayrıntılar ve yorumlar 04'te.
 
 ## Ödev şartları ve nasıl karşılıyoruz
 
 | Şart | Bizde |
 |---|---|
 | En az 20.000 satır | 68.502 kayıt |
-| En az 20 özellik, en az %30'u kategorik | 29 özellik, 13'ü kategorik (%45) |
-| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 125 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,0'a çıkardık |
+| En az 20 özellik, en az %30'u kategorik | 36 özellik, 14'ü kategorik (%39) |
+| En az %5 eksik veri | Kullandığımız özelliklerde doğal eksik neredeyse yok (sadece 125 kedinin yaşı geçersiz). MAR yöntemiyle toplam %6,4'e çıkardık |
 | Basit doldurmanın gelişmiş yöntemle karşılaştırılması | Medyan/mod, KNN ve MICE. MICE 16 sütunun 13'ünde en iyi doldurmayı yaptı; model skorunda üç yöntem eşit, gerçeğe en yakın dolduran MICE seçildi |
 | İkiliyse en az 1:3 dengesizlik, değilse en az 3 sınıf | 4 sınıf (en büyük / en küçük = 11:1) |
 | 2 farklı sentetik veri yöntemi | SMOTENC ve CTGAN |

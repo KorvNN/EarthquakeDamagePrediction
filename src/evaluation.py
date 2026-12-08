@@ -1,15 +1,13 @@
-"""Bütün modellerin ortak kullandığı metrikler ve tahmin dosyası formatı.
+"""Metrikler ve tahmin dosyaları. Bütün modeller aynı şekilde ölçülsün diye.
 
-Her model test tahminlerini `save_predictions` ile kaydeder. 06'daki grafikler
-(ROC/PR eğrileri, confusion matrix) bu dosyaları `load_predictions` ile okur.
-Böylece hangi modelin hangi kodla eğitildiğinden bağımsız olarak hepsi aynı
-şekilde değerlendirilir.
+Her model test tahminlerini `save_predictions` ile kaydediyor, 06 da grafikleri
+çizerken `load_predictions` ile okuyor.
 
-Tahmin dosyası: models/preds/{model_adı}.csv
+Dosya: models/preds/{model_adı}.csv
     animal_id, y_true, y_pred, score_Adoption, score_Transfer, ...
 
-`score_*` kolonları her sınıf için modelin skorudur. predict_proba olan
-modellerde olasılık, Perceptron gibi olmayanlarda decision_function değeridir.
+`score_*` kolonları modelin her sınıf için verdiği skor. Olasılık veren
+modellerde olasılık, Perceptron'da decision_function değeri.
 """
 from pathlib import Path
 
@@ -24,18 +22,17 @@ from src.preprocessing import ID_COLUMN
 ROOT = Path(__file__).resolve().parents[1]
 PREDICTIONS_DIR = ROOT / "models" / "preds"
 
-# Sınıfların sabit sırası. Skor kolonları ve grafikler hep bu sırayı kullanır.
+# Sınıf sırası. Skor kolonları ve grafikler hep bu sırada.
 CLASSES = ["Adoption", "Transfer", "Return to Owner", "Death"]
 SCORE_COLUMNS = [f"score_{c}" for c in CLASSES]
 
 
 def one_vs_rest_auc(y_true, scores):
-    """Her sınıf için "bu sınıf mı, değil mi" ROC-AUC ve PR-AUC; sonra ortalama.
+    """Her sınıf için "bu sınıf mı değil mi" diye ROC-AUC ve PR-AUC, sonra ortalaması.
 
-    `scores` kolonları CLASSES sırasında olmalı.
-    sklearn'in çok sınıflı roc_auc_score'u olasılık ister (satır toplamı 1).
-    Perceptron'un skorları olasılık olmadığı için hesabı sınıf sınıf yapıyoruz.
-    Bu, macro ortalamalı one-vs-rest AUC ile aynı şey.
+    `scores` kolonları CLASSES sırasında olmalı. sklearn'in hazır fonksiyonu
+    olasılık istiyor, Perceptron'un skorları olasılık değil. O yüzden sınıf
+    sınıf hesaplıyoruz, sonuç aynı (macro one-vs-rest AUC).
     """
     y_true = np.asarray(y_true)
     scores = np.asarray(scores, dtype=float)
@@ -50,12 +47,11 @@ def one_vs_rest_auc(y_true, scores):
 
 
 def evaluate(y_true, y_pred, scores, model_classes):
-    """Ana metrikler: macro-F1 ve PR-AUC. Accuracy sadece bilgi amaçlı.
+    """Dört metrik (macro-F1, weighted-F1, ROC-AUC, PR-AUC) ve accuracy.
 
-    model_classes: skor kolonlarının sınıf sırası. Modelden geliyorsa
-    `model.classes_` (sklearn alfabetik sıralar), kaydedilmiş tahmin
-    dosyasından geliyorsa `CLASSES`. Zorunlu, çünkü yanlış sırayla AUC
-    hata vermeden yanlış çıkar.
+    model_classes: skor kolonlarının sınıf sırası. Model için `model.classes_`
+    (alfabetik), kayıtlı dosya için `CLASSES`. Zorunlu tuttuk, çünkü sıra
+    yanlış olursa AUC hata vermeden yanlış çıkıyor.
     """
     roc_auc, pr_auc = one_vs_rest_auc(y_true, align_scores(scores, model_classes))
     return {
@@ -68,20 +64,20 @@ def evaluate(y_true, y_pred, scores, model_classes):
 
 
 def per_class_f1(y_true, y_pred):
-    """Her sınıfın F1 skoru, CLASSES sırasıyla."""
+    """Her sınıfın F1 skoru."""
     scores = f1_score(y_true, y_pred, labels=CLASSES, average=None, zero_division=0)
     return pd.Series(scores, index=CLASSES, name="f1")
 
 
 def align_scores(scores, model_classes):
-    """Modelin sınıf sırasını (model.classes_) CLASSES sırasına çevirir."""
+    """Skor kolonlarını modelin sırasından CLASSES sırasına çevirir."""
     scores = np.asarray(scores, dtype=float)
     order = [list(model_classes).index(c) for c in CLASSES]
     return scores[:, order]
 
 
 def save_predictions(name, ids, y_true, y_pred, scores, model_classes):
-    """Test tahminlerini ortak formatta models/preds/{name}.csv olarak kaydeder."""
+    """Test tahminlerini models/preds/{name}.csv dosyasına yazar."""
     scores = align_scores(scores, model_classes)
     preds = pd.DataFrame({
         ID_COLUMN: np.asarray(ids),
@@ -96,7 +92,7 @@ def save_predictions(name, ids, y_true, y_pred, scores, model_classes):
 
 
 def load_predictions(name):
-    """Kaydedilmiş tahminleri okur ve formatı kontrol eder."""
+    """Kayıtlı tahminleri okur, kolonlar eksik mi diye bakar."""
     path = PREDICTIONS_DIR / f"{name}.csv"
     if not path.exists():
         raise FileNotFoundError(f"{path.name} yok: bu modelin tahminleri henüz kaydedilmemiş.")
