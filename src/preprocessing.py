@@ -19,7 +19,7 @@ CATEGORICAL_FEATURES = [
 NUMERIC_FEATURES = [
     "age_days", "dob_month", "intake_year", "intake_month", "intake_hour",
     "intake_number", "is_weekend", "is_mix", "is_domestic", "has_owner_name",
-    # 01'in 3. bölümünde barınak kayıtlarından çıkardıklarımız
+    # Barınak kayıtlarından türettiğimiz feature'lar
     "days_since_prev", "prev_stay_days", "litter_size", "occupancy",
     "intakes_7d", "loc_prev_count",
     "recent_adoption_share", "recent_transfer_share", "recent_death_share",
@@ -33,8 +33,8 @@ RARE_GROUP_COLUMNS = [
     "coat_pattern",
 ]
 
-# Aynı bilgiden çıkan sütunlar. 01'de hep birlikte boşalttık, o yüzden MICE'ta
-# birini doldururken diğerlerini kullanmıyoruz (onlar da boş).
+# Aynı bilgiden çıkan sütunlar. Veriye boşluk eklerken bunları hep birlikte
+# boşalttık, o yüzden MICE'ta birini doldururken diğerlerini kullanmıyoruz.
 SOURCE_GROUPS = {
     "breed": ["breed1", "breed2", "is_mix", "is_domestic"],
     "color": ["color1", "color2", "coat_pattern"],

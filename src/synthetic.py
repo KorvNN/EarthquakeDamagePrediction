@@ -41,8 +41,9 @@ def fix_types(df):
     Tam sayıları yuvarlıyor, değerleri geçerli aralığa çekiyor. `age_group`,
     `is_weekend` ve `is_domestic`'i diğer sütunlardan yeniden hesaplıyor,
     çünkü SMOTENC her sütunu ayrı ürettiği için "5 yaşında ama kitten" gibi
-    çelişkiler çıkabiliyor. İlk kez gelen kedide önceki kalış sütunları -1,
-    adresinden daha önce kedi çıkmamışsa adres oranları 0 (01'deki kurallar).
+    çelişkiler çıkabiliyor. Veri temizlemedeki kurallara uysun diye ilk kez
+    gelen kedide önceki kalış sütunlarını -1, adresinden daha önce kedi
+    çıkmamışsa adres oranlarını 0 yapıyor.
     """
     df = df.copy()
     df["age_days"] = df["age_days"].clip(lower=0).round()
