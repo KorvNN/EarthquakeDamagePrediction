@@ -1,0 +1,19 @@
+karşılaştırma,metrik,test skoru,%95 güven aralığı,fark anlamlı mı?
+Perceptron,macro_f1,0.5017188811682143,0.490 - 0.514,
+Perceptron,roc_auc,0.6955962271389087,0.687 - 0.704,
+Perceptron,pr_auc,0.4282687152997251,0.419 - 0.439,
+LightGBM,macro_f1,0.6395849146876774,0.627 - 0.651,
+LightGBM,roc_auc,0.8947911690431625,0.889 - 0.900,
+LightGBM,pr_auc,0.6780356702970773,0.662 - 0.693,
+TabNet,macro_f1,0.5810781512057097,0.568 - 0.594,
+TabNet,roc_auc,0.8428515951734833,0.836 - 0.849,
+TabNet,pr_auc,0.5964853297379715,0.582 - 0.612,
+LightGBM - TabNet,macro_f1,0.058506763481967705,0.047 - 0.068,evet
+LightGBM - TabNet,roc_auc,0.05193957386967918,0.048 - 0.056,evet
+LightGBM - TabNet,pr_auc,0.08155034055910582,0.072 - 0.091,evet
+TabNet - Perceptron,macro_f1,0.07935927003749543,0.068 - 0.091,evet
+TabNet - Perceptron,roc_auc,0.14725536803457462,0.139 - 0.155,evet
+TabNet - Perceptron,pr_auc,0.16821661443824643,0.155 - 0.180,evet
+LightGBM - Perceptron,macro_f1,0.13786603351946314,0.126 - 0.149,evet
+LightGBM - Perceptron,roc_auc,0.1991949419042538,0.191 - 0.207,evet
+LightGBM - Perceptron,pr_auc,0.24976695499735224,0.236 - 0.261,evet

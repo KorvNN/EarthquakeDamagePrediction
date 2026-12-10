@@ -10,6 +10,7 @@ xgboost>=2.0
 catboost>=1.2
 optuna>=3.5
 sdv>=1.10
+pytorch-tabnet>=4.1
 jupyter
 # torch, sdv ile birlikte gelir. GPU'suz bilgisayarda 2 GB'lık CUDA sürümünü
 # indirmemek için requirements'tan önce CPU sürümünü kurun:

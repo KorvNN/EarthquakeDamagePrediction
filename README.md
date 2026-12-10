@@ -69,7 +69,7 @@ curl -o data/raw/austin_cat_intakes.csv "https://data.austintexas.gov/resource/w
 curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/9t4d-g238.csv?animal_type=Cat&\$limit=500000"
 ```
 
-## Sonuçlar (test seti, şu ana kadar)
+## Sonuçlar (test seti)
 
 | Model | macro-F1 | weighted-F1 | ROC-AUC | PR-AUC |
 |---|---|---|---|---|
@@ -77,9 +77,9 @@ curl -o data/raw/austin_cat_outcomes.csv "https://data.austintexas.gov/resource/
 | Referans: rastgele | 0,250 | 0,424 | 0,501 | 0,251 |
 | Perceptron | 0,502 | 0,600 | 0,696 | 0,428 |
 | **LightGBM + Optuna + eşik ayarı** | **0,640** | **0,757** | **0,895** | **0,678** |
-| TabNet | (05) | | | |
+| TabNet + eşik ayarı | 0,581 | 0,687 | 0,843 | 0,596 |
 
-LightGBM sınıf bazında F1: Adoption 0,82, Transfer 0,74, Return to Owner 0,56, Death 0,44. Ayrıntılar ve yorumlar 04'te.
+LightGBM sınıf bazında F1: Adoption 0,82, Transfer 0,74, Return to Owner 0,56, Death 0,44. TabNet: 0,76, 0,64, 0,51, 0,40. Eşleştirilmiş bootstrap'e göre bütün model farkları anlamlı. Ayrıntılar ve yorumlar 04, 05 ve 06'da.
 
 ## Ödev şartları ve nasıl karşılıyoruz
 
