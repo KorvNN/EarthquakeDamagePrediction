@@ -149,8 +149,8 @@ save_predictions("lgbm", test["animal_id"], y_test, model.predict(X_test), score
 - [x] `02_preprocessing_mvi.ipynb` (grupça gözden geçirilecek)
 - [x] `03_synthetic_data.ipynb` (grupça gözden geçirilecek)
 - [x] `04_perceptron_lightgbm.ipynb`
-- [ ] **Şu an:** `05_tabnet.ipynb`
-- [ ] `06_evaluation.ipynb`
+- [x] `05_tabnet.ipynb`
+- [x] `06_evaluation.ipynb`
 - [ ] Sunum slaytları (Zeynep)
 - [ ] Kod savunması provası (Efe, Şaide)
 - [ ] Son kontrol: PEP-8, notebook'ların baştan sona hatasız çalışması
