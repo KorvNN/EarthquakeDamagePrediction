@@ -1,10 +1,10 @@
 """Metrikler ve tahmin dosyaları. Bütün modeller aynı şekilde ölçülsün diye.
 
-Her model test tahminlerini `save_predictions` ile kaydediyor, 06 da grafikleri
-çizerken `load_predictions` ile okuyor.
+Her model test tahminlerini `save_predictions` ile kaydediyor, karşılaştırma
+grafikleri çizilirken `load_predictions` ile okunuyor.
 
 Dosya: models/preds/{model_adı}.csv
-    animal_id, y_true, y_pred, score_Adoption, score_Transfer, ...
+    building_id, y_true, y_pred, score_Low, score_Medium, score_Severe
 
 `score_*` kolonları modelin her sınıf için verdiği skor. Olasılık veren
 modellerde olasılık, Perceptron'da decision_function değeri.
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PREDICTIONS_DIR = ROOT / "models" / "preds"
 
 # Sınıf sırası. Skor kolonları ve grafikler hep bu sırada.
-CLASSES = ["Adoption", "Transfer", "Return to Owner", "Death"]
+CLASSES = ["Low", "Medium", "Severe"]
 SCORE_COLUMNS = [f"score_{c}" for c in CLASSES]
 
 

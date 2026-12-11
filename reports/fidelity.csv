@@ -1,109 +1,127 @@
 karşılaştırma,sütun,tür,ks,wasserstein,tvd
-SMOTENC (azınlık),age_days,sayısal,0.019112822707174446,0.012695003589733392,
-SMOTENC (azınlık),dob_month,sayısal,0.04336043360433606,0.10231102589728099,
-SMOTENC (azınlık),intake_year,sayısal,0.07174440165454288,0.11787409754381016,
-SMOTENC (azınlık),intake_month,sayısal,0.08229924404507194,0.12605434858991468,
-SMOTENC (azınlık),intake_hour,sayısal,0.09641991156753671,0.18614809667138876,
-SMOTENC (azınlık),intake_number,sayısal,0.0358008843246328,0.14087300154532179,
-SMOTENC (azınlık),days_since_prev,sayısal,0.039937241477677965,0.032494457869258926,
-SMOTENC (azınlık),prev_stay_days,sayısal,0.039937241477677965,0.0541321661402337,
-SMOTENC (azınlık),litter_size,sayısal,0.04592782769932968,0.041997117013804916,
-SMOTENC (azınlık),occupancy,sayısal,0.01297960348024535,0.018142540322784936,
-SMOTENC (azınlık),intakes_7d,sayısal,0.019968620738838955,0.033257164904746755,
-SMOTENC (azınlık),loc_prev_count,sayısal,0.048923120810155485,0.0054657801314663135,
-SMOTENC (azınlık),recent_adoption_share,sayısal,0.04122093852517472,0.08528860794336361,
-SMOTENC (azınlık),recent_transfer_share,sayısal,0.03508771929824561,0.08665798869860478,
-SMOTENC (azınlık),recent_death_share,sayısal,0.0410783055198973,0.10782671975394517,
-SMOTENC (azınlık),loc_prev_adoption_share,sayısal,0.043788332620168235,0.047732600999277924,
-SMOTENC (azınlık),loc_prev_transfer_share,sayısal,0.04635572671516186,0.06794035963341039,
-SMOTENC (azınlık),loc_prev_death_share,sayısal,0.02938239908714879,0.031282049186066745,
-SMOTENC (azınlık),intake_type,kategorik,,,0.07773498787619451
-SMOTENC (azınlık),intake_condition,kategorik,,,0.11810012836970474
-SMOTENC (azınlık),intake_weekday,kategorik,,,0.023962344886606764
-SMOTENC (azınlık),age_group,kategorik,,,0.00342319212665812
-SMOTENC (azınlık),sex,kategorik,,,0.0716017686492654
-SMOTENC (azınlık),intact_at_intake,kategorik,,,0.055626872058194304
-SMOTENC (azınlık),breed1,kategorik,,,0.17372700042789901
-SMOTENC (azınlık),breed2,kategorik,,,0.002567394094993603
-SMOTENC (azınlık),color1,kategorik,,,0.11496220225360151
-SMOTENC (azınlık),color2,kategorik,,,0.15432891171016971
-SMOTENC (azınlık),coat_pattern,kategorik,,,0.11310797318499499
-SMOTENC (azınlık),found_area,kategorik,,,0.0807302809870204
-SMOTENC (azınlık),prev_outcome,kategorik,,,0.03936670945656821
-SMOTENC (azınlık),condition_detail,kategorik,,,0.1192411924119241
-SMOTENC (azınlık),is_weekend,kategorik,,,0.015404364569961498
-SMOTENC (azınlık),is_mix,kategorik,,,0.054913707031807146
-SMOTENC (azınlık),is_domestic,kategorik,,,0.06233062330623307
-SMOTENC (azınlık),has_owner_name,kategorik,,,0.000570532021109682
-CTGAN (azınlık),age_days,sayısal,0.1985451433461703,0.11465299283124414,
-CTGAN (azınlık),dob_month,sayısal,0.08286977606618173,0.12128386333766691,
-CTGAN (azınlık),intake_year,sayısal,0.08914562829838829,0.1728065610224943,
-CTGAN (azınlık),intake_month,sayısal,0.08315504207673655,0.11739081947720578,
-CTGAN (azınlık),intake_hour,sayısal,0.060476394237626574,0.10788650630876002,
-CTGAN (azınlık),intake_number,sayısal,0.07816288689202677,0.40083451986091506,
-CTGAN (azınlık),days_since_prev,sayısal,0.07188703465982027,0.15640245008331102,
-CTGAN (azınlık),prev_stay_days,sayısal,0.07859078590785906,0.09711226797559597,
-CTGAN (azınlık),litter_size,sayısal,0.10668948794751099,0.14660104735374385,
-CTGAN (azınlık),occupancy,sayısal,0.06846384253316207,0.08669640257886657,
-CTGAN (azınlık),intakes_7d,sayısal,0.15532734274711169,0.22506176069751205,
-CTGAN (azınlık),loc_prev_count,sayısal,0.32905434317501064,0.0568030545873304,
-CTGAN (azınlık),recent_adoption_share,sayısal,0.06204535729567828,0.13287420240138637,
-CTGAN (azınlık),recent_transfer_share,sayısal,0.06418485237483953,0.15879502064929799,
-CTGAN (azınlık),recent_death_share,sayısal,0.07588075880758816,0.16367367598832805,
-CTGAN (azınlık),loc_prev_adoption_share,sayısal,0.08629296819283983,0.0467429809140893,
-CTGAN (azınlık),loc_prev_transfer_share,sayısal,0.09470831550420766,0.10057234880558358,
-CTGAN (azınlık),loc_prev_death_share,sayısal,0.14035087719298245,0.04069775747028581,
-CTGAN (azınlık),intake_type,kategorik,,,0.13136499786050496
-CTGAN (azınlık),intake_condition,kategorik,,,0.07060333761232346
-CTGAN (azınlık),intake_weekday,kategorik,,,0.1163885323063757
-CTGAN (azınlık),age_group,kategorik,,,0.19854514334617032
-CTGAN (azınlık),sex,kategorik,,,0.06660961346455573
-CTGAN (azınlık),intact_at_intake,kategorik,,,0.09456568249893027
-CTGAN (azınlık),breed1,kategorik,,,0.03694194836685212
-CTGAN (azınlık),breed2,kategorik,,,0.007416916274425885
-CTGAN (azınlık),color1,kategorik,,,0.13963771216659532
-CTGAN (azınlık),color2,kategorik,,,0.11282270717444016
-CTGAN (azınlık),coat_pattern,kategorik,,,0.1727285693909571
-CTGAN (azınlık),found_area,kategorik,,,0.044073598630723174
-CTGAN (azınlık),prev_outcome,kategorik,,,0.09114249037227216
-CTGAN (azınlık),condition_detail,kategorik,,,0.05077734987876199
-CTGAN (azınlık),is_weekend,kategorik,,,0.022821280844387393
-CTGAN (azınlık),is_mix,kategorik,,,0.0828697760661817
-CTGAN (azınlık),is_domestic,kategorik,,,0.039509342461845676
-CTGAN (azınlık),has_owner_name,kategorik,,,0.041791470546284404
-CTGAN (tam sentetik),age_days,sayısal,0.16993613138686137,0.21617394676634258,
-CTGAN (tam sentetik),dob_month,sayısal,0.05745894160583931,0.09192313487020085,
-CTGAN (tam sentetik),intake_year,sayısal,0.05964872262773718,0.06608336199974764,
-CTGAN (tam sentetik),intake_month,sayısal,0.0757983576642336,0.10747178355858683,
-CTGAN (tam sentetik),intake_hour,sayısal,0.10364963503649638,0.14047055273379255,
-CTGAN (tam sentetik),intake_number,sayısal,0.05675182481751817,0.32047982953360316,
-CTGAN (tam sentetik),days_since_prev,sayısal,0.05221259124087596,0.11069209685649742,
-CTGAN (tam sentetik),prev_stay_days,sayısal,0.04965784671532847,0.13895021070411934,
-CTGAN (tam sentetik),litter_size,sayısal,0.2248631386861314,0.218507946929823,
-CTGAN (tam sentetik),occupancy,sayısal,0.07151003649635035,0.11601783831804344,
-CTGAN (tam sentetik),intakes_7d,sayısal,0.10964872262773721,0.19873835376931087,
-CTGAN (tam sentetik),loc_prev_count,sayısal,0.29069343065693426,0.04217529247444787,
-CTGAN (tam sentetik),recent_adoption_share,sayısal,0.03270985401459853,0.05520234019758826,
-CTGAN (tam sentetik),recent_transfer_share,sayısal,0.04489051094890517,0.07813793175376343,
-CTGAN (tam sentetik),recent_death_share,sayısal,0.11651459854014597,0.1390294586141793,
-CTGAN (tam sentetik),loc_prev_adoption_share,sayısal,0.0445027372262774,0.028549437586466095,
-CTGAN (tam sentetik),loc_prev_transfer_share,sayısal,0.0733348540145985,0.16635860056769064,
-CTGAN (tam sentetik),loc_prev_death_share,sayısal,0.08330291970802917,0.05382487906608844,
-CTGAN (tam sentetik),intake_type,kategorik,,,0.09071624087591243
-CTGAN (tam sentetik),intake_condition,kategorik,,,0.04203923357664231
-CTGAN (tam sentetik),intake_weekday,kategorik,,,0.08925638686131386
-CTGAN (tam sentetik),age_group,kategorik,,,0.159375
-CTGAN (tam sentetik),sex,kategorik,,,0.06402828467153285
-CTGAN (tam sentetik),intact_at_intake,kategorik,,,0.13816149635036498
-CTGAN (tam sentetik),breed1,kategorik,,,0.04500456204379561
-CTGAN (tam sentetik),breed2,kategorik,,,0.018156934306569367
-CTGAN (tam sentetik),color1,kategorik,,,0.09427463503649636
-CTGAN (tam sentetik),color2,kategorik,,,0.12119069343065693
-CTGAN (tam sentetik),coat_pattern,kategorik,,,0.11927463503649635
-CTGAN (tam sentetik),found_area,kategorik,,,0.046076642335766464
-CTGAN (tam sentetik),prev_outcome,kategorik,,,0.06051551094890509
-CTGAN (tam sentetik),condition_detail,kategorik,,,0.061633211678832095
-CTGAN (tam sentetik),is_weekend,kategorik,,,0.012682481751824834
-CTGAN (tam sentetik),is_mix,kategorik,,,0.008074817518248206
-CTGAN (tam sentetik),is_domestic,kategorik,,,0.05072992700729928
-CTGAN (tam sentetik),has_owner_name,kategorik,,,0.060606751824817534
+SMOTENC (Low),count_floors_pre_eq,sayısal,0.00830978893136114,0.020350468247088683,
+SMOTENC (Low),age,sayısal,0.007395712148911382,0.01417762246645256,
+SMOTENC (Low),area_percentage,sayısal,0.0073957121489114375,0.022064785300406644,
+SMOTENC (Low),height_percentage,sayısal,0.011135117168023845,0.018167304627002695,
+SMOTENC (Low),count_families,sayısal,0.02492936679408342,0.12585598628182323,
+SMOTENC (Low),geo2_low_share,sayısal,0.06631211567226192,0.10272440358057851,
+SMOTENC (Low),geo2_medium_share,sayısal,0.07154728269901944,0.12304258208449534,
+SMOTENC (Low),geo2_severe_share,sayısal,0.07927538640518533,0.09131033459832288,
+SMOTENC (Low),geo3_low_share,sayısal,0.11650324081768323,0.0907481881013785,
+SMOTENC (Low),geo3_medium_share,sayısal,0.060827654977563594,0.13059284099471558,
+SMOTENC (Low),geo3_severe_share,sayısal,0.17940834302808706,0.11099378768140034,
+SMOTENC (Low),region,kategorik,,,0.16104370948977895
+SMOTENC (Low),land_surface_condition,kategorik,,,0.10603290676416821
+SMOTENC (Low),foundation_type,kategorik,,,0.056506564733255764
+SMOTENC (Low),roof_type,kategorik,,,0.08650490277546954
+SMOTENC (Low),ground_floor_type,kategorik,,,0.07030081435931528
+SMOTENC (Low),other_floor_type,kategorik,,,0.0414658467674921
+SMOTENC (Low),position,kategorik,,,0.10312448063819178
+SMOTENC (Low),plan_configuration,kategorik,,,0.0632374937676583
+SMOTENC (Low),legal_ownership_status,kategorik,,,0.06506564733255778
+SMOTENC (Low),has_superstructure_adobe_mud,kategorik,,,0.020442080771148403
+SMOTENC (Low),has_superstructure_mud_mortar_stone,kategorik,,,0.005235167026757526
+SMOTENC (Low),has_superstructure_stone_flag,kategorik,,,0.005567558584011944
+SMOTENC (Low),has_superstructure_cement_mortar_stone,kategorik,,,0.029832142263586527
+SMOTENC (Low),has_superstructure_mud_mortar_brick,kategorik,,,0.0231843111184976
+SMOTENC (Low),has_superstructure_cement_mortar_brick,kategorik,,,0.04545454545454544
+SMOTENC (Low),has_superstructure_timber,kategorik,,,0.04271231510719628
+SMOTENC (Low),has_superstructure_bamboo,kategorik,,,0.07262755526009643
+SMOTENC (Low),has_superstructure_rc_non_engineered,kategorik,,,0.0659797241150075
+SMOTENC (Low),has_superstructure_rc_engineered,kategorik,,,0.04088416154229686
+SMOTENC (Low),has_superstructure_other,kategorik,,,0.023682898454379292
+SMOTENC (Low),has_secondary_use,kategorik,,,0.11326242313445235
+SMOTENC (Low),has_secondary_use_agriculture,kategorik,,,0.03789263752700679
+SMOTENC (Low),has_secondary_use_hotel,kategorik,,,0.06830646501578862
+SMOTENC (Low),has_secondary_use_rental,kategorik,,,0.029749044374272865
+SMOTENC (Low),has_secondary_use_institution,kategorik,,,0.004736579690875835
+SMOTENC (Low),has_secondary_use_school,kategorik,,,0.002160545122153905
+SMOTENC (Low),has_secondary_use_industry,kategorik,,,0.001329566229017796
+SMOTENC (Low),has_secondary_use_health_post,kategorik,,,0.00016619577862721062
+SMOTENC (Low),has_secondary_use_gov_office,kategorik,,,0.000664783114508898
+SMOTENC (Low),has_secondary_use_use_police,kategorik,,,0.0
+SMOTENC (Low),has_secondary_use_other,kategorik,,,0.0062323416985208425
+CTGAN (Low),count_floors_pre_eq,sayısal,0.17874355991357815,0.4145504013988145,
+CTGAN (Low),age,sayısal,0.1918730264251288,0.3126652771418491,
+CTGAN (Low),area_percentage,sayısal,0.3586504902775469,1.1322176830481983,
+CTGAN (Low),height_percentage,sayısal,0.2055841781618747,0.48820810957461236,
+CTGAN (Low),count_families,sayısal,0.17409007811201593,0.44662912087728507,
+CTGAN (Low),geo2_low_share,sayısal,0.09007811201595484,0.13693369924811655,
+CTGAN (Low),geo2_medium_share,sayısal,0.20176167525344854,0.3416161742671822,
+CTGAN (Low),geo2_severe_share,sayısal,0.13844108359647667,0.2655281527295008,
+CTGAN (Low),geo3_low_share,sayısal,0.11052019278710312,0.21710171884786583,
+CTGAN (Low),geo3_medium_share,sayısal,0.16237327571879676,0.28187040665890684,
+CTGAN (Low),geo3_severe_share,sayısal,0.16993518364633536,0.0783844366218733,
+CTGAN (Low),region,kategorik,,,0.231178328070467
+CTGAN (Low),land_surface_condition,kategorik,,,0.03091241482466343
+CTGAN (Low),foundation_type,kategorik,,,0.1823998670433771
+CTGAN (Low),roof_type,kategorik,,,0.338956290510221
+CTGAN (Low),ground_floor_type,kategorik,,,0.1779956789097557
+CTGAN (Low),other_floor_type,kategorik,,,0.2767990693036396
+CTGAN (Low),position,kategorik,,,0.058168522519528046
+CTGAN (Low),plan_configuration,kategorik,,,0.07819511384410838
+CTGAN (Low),legal_ownership_status,kategorik,,,0.04611932856905439
+CTGAN (Low),has_superstructure_adobe_mud,kategorik,,,0.0016619577862722178
+CTGAN (Low),has_superstructure_mud_mortar_stone,kategorik,,,0.13520026591324577
+CTGAN (Low),has_superstructure_stone_flag,kategorik,,,0.0010802725610769802
+CTGAN (Low),has_superstructure_cement_mortar_stone,kategorik,,,0.022020940668107017
+CTGAN (Low),has_superstructure_mud_mortar_brick,kategorik,,,0.011135117168023888
+CTGAN (Low),has_superstructure_cement_mortar_brick,kategorik,,,0.09041050357320925
+CTGAN (Low),has_superstructure_timber,kategorik,,,0.07005152069137444
+CTGAN (Low),has_superstructure_bamboo,kategorik,,,0.04304470666445071
+CTGAN (Low),has_superstructure_rc_non_engineered,kategorik,,,0.15323250789429946
+CTGAN (Low),has_superstructure_rc_engineered,kategorik,,,0.08509223865713811
+CTGAN (Low),has_superstructure_other,kategorik,,,0.016037892637527047
+CTGAN (Low),has_secondary_use,kategorik,,,0.2861060329067642
+CTGAN (Low),has_secondary_use_agriculture,kategorik,,,0.02193784277879341
+CTGAN (Low),has_secondary_use_hotel,kategorik,,,0.1482466345354828
+CTGAN (Low),has_secondary_use_rental,kategorik,,,0.05916569719129137
+CTGAN (Low),has_secondary_use_institution,kategorik,,,0.049277048362971615
+CTGAN (Low),has_secondary_use_school,kategorik,,,0.029416652817018444
+CTGAN (Low),has_secondary_use_industry,kategorik,,,0.0024098387900947206
+CTGAN (Low),has_secondary_use_health_post,kategorik,,,0.012797074954296161
+CTGAN (Low),has_secondary_use_gov_office,kategorik,,,0.01396044540468669
+CTGAN (Low),has_secondary_use_use_police,kategorik,,,0.00224364301146751
+CTGAN (Low),has_secondary_use_other,kategorik,,,0.004237992354994204
+CTGAN (tam sentetik),count_floors_pre_eq,sayısal,0.04253125000000002,0.10994088213630741,
+CTGAN (tam sentetik),age,sayısal,0.16425,0.16248879048851386,
+CTGAN (tam sentetik),area_percentage,sayısal,0.11054687499999999,0.3560767083703674,
+CTGAN (tam sentetik),height_percentage,sayısal,0.05220312500000002,0.11478517897374302,
+CTGAN (tam sentetik),count_families,sayısal,0.021390624999999996,0.07830826483283038,
+CTGAN (tam sentetik),geo2_low_share,sayısal,0.17589062500000002,0.12402808171299418,
+CTGAN (tam sentetik),geo2_medium_share,sayısal,0.068046875,0.12841539647368044,
+CTGAN (tam sentetik),geo2_severe_share,sayısal,0.09639062500000001,0.09639328280871895,
+CTGAN (tam sentetik),geo3_low_share,sayısal,0.25432812499999996,0.10762202790116061,
+CTGAN (tam sentetik),geo3_medium_share,sayısal,0.13156250000000003,0.09330515987450175,
+CTGAN (tam sentetik),geo3_severe_share,sayısal,0.187375,0.08003360073838059,
+CTGAN (tam sentetik),region,kategorik,,,0.17440625000000004
+CTGAN (tam sentetik),land_surface_condition,kategorik,,,0.014546874999999976
+CTGAN (tam sentetik),foundation_type,kategorik,,,0.04023437499999998
+CTGAN (tam sentetik),roof_type,kategorik,,,0.211703125
+CTGAN (tam sentetik),ground_floor_type,kategorik,,,0.07143750000000001
+CTGAN (tam sentetik),other_floor_type,kategorik,,,0.09357812499999998
+CTGAN (tam sentetik),position,kategorik,,,0.029750000000000002
+CTGAN (tam sentetik),plan_configuration,kategorik,,,0.03851562499999997
+CTGAN (tam sentetik),legal_ownership_status,kategorik,,,0.011203124999999991
+CTGAN (tam sentetik),has_superstructure_adobe_mud,kategorik,,,0.022062499999999992
+CTGAN (tam sentetik),has_superstructure_mud_mortar_stone,kategorik,,,0.09731249999999995
+CTGAN (tam sentetik),has_superstructure_stone_flag,kategorik,,,0.012359374999999975
+CTGAN (tam sentetik),has_superstructure_cement_mortar_stone,kategorik,,,0.01887499999999999
+CTGAN (tam sentetik),has_superstructure_mud_mortar_brick,kategorik,,,0.017671875000000004
+CTGAN (tam sentetik),has_superstructure_cement_mortar_brick,kategorik,,,0.004671874999999992
+CTGAN (tam sentetik),has_superstructure_timber,kategorik,,,0.06471874999999996
+CTGAN (tam sentetik),has_superstructure_bamboo,kategorik,,,0.09578125000000001
+CTGAN (tam sentetik),has_superstructure_rc_non_engineered,kategorik,,,0.0693125
+CTGAN (tam sentetik),has_superstructure_rc_engineered,kategorik,,,0.01482812500000004
+CTGAN (tam sentetik),has_superstructure_other,kategorik,,,0.004656250000000014
+CTGAN (tam sentetik),has_secondary_use,kategorik,,,0.126953125
+CTGAN (tam sentetik),has_secondary_use_agriculture,kategorik,,,0.05148437500000001
+CTGAN (tam sentetik),has_secondary_use_hotel,kategorik,,,0.027734374999999988
+CTGAN (tam sentetik),has_secondary_use_rental,kategorik,,,0.015375000000000014
+CTGAN (tam sentetik),has_secondary_use_institution,kategorik,,,0.009953125000000004
+CTGAN (tam sentetik),has_secondary_use_school,kategorik,,,0.007343749999999991
+CTGAN (tam sentetik),has_secondary_use_industry,kategorik,,,0.007781250000000036
+CTGAN (tam sentetik),has_secondary_use_health_post,kategorik,,,0.005875000000000037
+CTGAN (tam sentetik),has_secondary_use_gov_office,kategorik,,,0.005562500000000013
+CTGAN (tam sentetik),has_secondary_use_use_police,kategorik,,,0.0034531249999999727
+CTGAN (tam sentetik),has_secondary_use_other,kategorik,,,0.009984374999999967

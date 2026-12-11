@@ -5,55 +5,65 @@ from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.impute import KNNImputer
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, RobustScaler
+from sklearn.model_selection import KFold
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, RobustScaler, TargetEncoder
 
-ID_COLUMN = "animal_id"
-TARGET = "outcome"
+ID_COLUMN = "building_id"
+TARGET = "damage"
+CLASS_NAMES = {1: "Low", 2: "Medium", 3: "Severe"}
 
+# Harflerle kodlanmış sütunlar ve en büyük bölge
 CATEGORICAL_FEATURES = [
-    "intake_type", "intake_condition", "intake_weekday", "age_group",
-    "sex", "intact_at_intake",
-    "breed1", "breed2", "color1", "color2", "coat_pattern", "found_area",
-    "prev_outcome", "condition_detail",
+    "region", "land_surface_condition", "foundation_type", "roof_type",
+    "ground_floor_type", "other_floor_type", "position", "plan_configuration",
+    "legal_ownership_status",
 ]
-NUMERIC_FEATURES = [
-    "age_days", "dob_month", "intake_year", "intake_month", "intake_hour",
-    "intake_number", "is_weekend", "is_mix", "is_domestic", "has_owner_name",
-    # Barınak kayıtlarından türettiğimiz feature'lar
-    "days_since_prev", "prev_stay_days", "litter_size", "occupancy",
-    "intakes_7d", "loc_prev_count",
-    "recent_adoption_share", "recent_transfer_share", "recent_death_share",
-    "loc_prev_adoption_share", "loc_prev_transfer_share", "loc_prev_death_share",
+# Binanın duvarlarında hangi malzemeler var (0/1)
+SUPERSTRUCTURE_FEATURES = [
+    "has_superstructure_adobe_mud", "has_superstructure_mud_mortar_stone",
+    "has_superstructure_stone_flag", "has_superstructure_cement_mortar_stone",
+    "has_superstructure_mud_mortar_brick", "has_superstructure_cement_mortar_brick",
+    "has_superstructure_timber", "has_superstructure_bamboo",
+    "has_superstructure_rc_non_engineered", "has_superstructure_rc_engineered",
+    "has_superstructure_other",
 ]
+# Bina oturmak dışında başka bir şey için de kullanılıyor mu (0/1)
+SECONDARY_USE_FEATURES = [
+    "has_secondary_use", "has_secondary_use_agriculture", "has_secondary_use_hotel",
+    "has_secondary_use_rental", "has_secondary_use_institution", "has_secondary_use_school",
+    "has_secondary_use_industry", "has_secondary_use_health_post",
+    "has_secondary_use_gov_office", "has_secondary_use_use_police", "has_secondary_use_other",
+]
+BINARY_FEATURES = SUPERSTRUCTURE_FEATURES + SECONDARY_USE_FEATURES
+
+# Daha küçük iki bölge seviyesi. Bunları doğrudan modele vermiyoruz, train'deki
+# hasar oranlarına çevirip öyle veriyoruz (add_area_shares).
+GEO_ID_COLUMNS = ["geo_level_2_id", "geo_level_3_id"]
+AREA_SHARE_FEATURES = [f"geo{level}_{cls}_share"
+                       for level in (2, 3) for cls in ("low", "medium", "severe")]
+
+SIZE_FEATURES = ["count_floors_pre_eq", "age", "area_percentage", "height_percentage",
+                 "count_families"]
+NUMERIC_FEATURES = SIZE_FEATURES + BINARY_FEATURES + AREA_SHARE_FEATURES
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
+# Bölge oranları eklenmeden önceki feature'lar (veri temizleme aşamasında)
+BASE_FEATURES = [c for c in FEATURES if c not in AREA_SHARE_FEATURES]
 
 # Bu sütunlarda az görülen kategorileri "Other" altında topluyoruz
 RARE_GROUP_COLUMNS = [
-    "intake_condition", "condition_detail", "breed1", "breed2", "color1", "color2",
-    "coat_pattern",
+    "foundation_type", "ground_floor_type", "other_floor_type", "position",
+    "plan_configuration", "legal_ownership_status",
 ]
 
-# Aynı bilgiden çıkan sütunlar. Veriye boşluk eklerken bunları hep birlikte
-# boşalttık, o yüzden MICE'ta birini doldururken diğerlerini kullanmıyoruz.
+# Veriye boşluk eklerken aynı satırda birlikte boşalttığımız sütunlar. MICE'ta
+# birini doldururken grubun diğer sütunlarını kullanmıyoruz.
 SOURCE_GROUPS = {
-    "breed": ["breed1", "breed2", "is_mix", "is_domestic"],
-    "color": ["color1", "color2", "coat_pattern"],
-    "sex": ["sex", "intact_at_intake"],
-    "age": ["age_days", "dob_month"],
-    "condition": ["intake_condition", "condition_detail"],
-    "location": ["found_area", "litter_size", "loc_prev_count", "loc_prev_adoption_share",
-                 "loc_prev_transfer_share", "loc_prev_death_share"],
+    "superstructure": SUPERSTRUCTURE_FEATURES,
+    "floors": ["count_floors_pre_eq", "height_percentage"],
+    "structure": ["foundation_type", "roof_type", "ground_floor_type", "other_floor_type"],
+    "plan": ["area_percentage", "plan_configuration", "position"],
+    "age": ["age"],
 }
-
-LOC_SHARE_COLUMNS = ["loc_prev_adoption_share", "loc_prev_transfer_share", "loc_prev_death_share"]
-
-AGE_BINS = [-1, 180, 2 * 365, 10 * 365, np.inf]
-AGE_LABELS = ["kitten", "young", "adult", "senior"]
-
-
-def age_to_group(age_days):
-    """Yaşı (gün) kitten / young / adult / senior grubuna çevirir."""
-    return pd.cut(age_days, bins=AGE_BINS, labels=AGE_LABELS).astype(object)
 
 
 def find_rare_categories(train, columns, min_count=30):
@@ -73,22 +83,42 @@ def group_rare_categories(df, rare):
     return df
 
 
+def add_area_shares(train, test, random_state=42):
+    """İki bölge seviyesi için her binaya bölgesindeki hasar oranlarını ekler.
+
+    Örneğin geo3_severe_share, binanın bulunduğu 3. seviye bölgede train'deki
+    binaların yüzde kaçının ağır hasar aldığını söylüyor. Az binası olan
+    bölgelerin oranı genel orana doğru çekiliyor, 2 binalık bir bölgede
+    %100 gibi uç değerler çıkmasın diye.
+
+    Train'deki bir binanın oranına kendi hasar notu karışmamalı, yoksa model
+    cevabı feature'ın içinde görür. O yüzden train'i 5 parçaya bölüyoruz, her
+    parçanın oranlarını diğer 4 parçadan hesaplıyoruz. Test binalarının
+    oranları ise train'in tamamından geliyor.
+    """
+    train, test = train.copy(), test.copy()
+    for level, col in zip((2, 3), GEO_ID_COLUMNS):
+        encoder = TargetEncoder(target_type="multiclass",
+                                cv=KFold(5, shuffle=True, random_state=random_state))
+        names = [f"geo{level}_{cls.lower()}_share" for cls in sorted(CLASS_NAMES.values())]
+        train[names] = encoder.fit_transform(train[[col]], train[TARGET])
+        test[names] = encoder.transform(test[[col]])
+    return train, test
+
+
 class MixedTypeImputer(BaseEstimator, TransformerMixin):
     """Boş hücreleri doldurur. Kategorik ve sayısal sütunlarla birlikte çalışır.
 
     method:
         "simple": sayılarda medyan, kategorilerde en sık değer
-        "knn":    en çok benzeyen 5 kedinin değerine bakar
+        "knn":    en çok benzeyen 5 binanın değerine bakar
         "mice":   her boş sütunu diğer sütunlardan tahmin eder, bunu birkaç tur tekrarlar
 
-    Her şeyi sadece train'den öğreniyor. Yaşı ve adresten gelen kedi sayısını
-    log ölçeğinde dolduruyoruz: 3 yavru ile 2 yetişkinin gün olarak ortalaması
-    saçma bir "orta yaş" çıkarıyor. `age_group`'u doldurmuyoruz, yaştan
-    yeniden hesaplıyoruz.
+    Her şeyi sadece train'den öğreniyor. Yaş ve alan sağa çarpık olduğu için
+    bunları log ölçeğinde dolduruyoruz.
     """
 
-    LOG_COLUMNS = ["age_days", "loc_prev_count"]
-    BINARY_COLUMNS = ["is_mix", "is_domestic"]
+    LOG_COLUMNS = ["age", "area_percentage"]
 
     def __init__(self, method="knn", n_neighbors=5, max_iter=5, random_state=42):
         self.method = method
@@ -97,11 +127,6 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         self.random_state = random_state
 
     # ------------------------------------------------------------ ortak
-    @staticmethod
-    def _columns():
-        cat_cols = [c for c in CATEGORICAL_FEATURES if c != "age_group"]
-        return cat_cols, NUMERIC_FEATURES
-
     def _log_numeric(self, X):
         numeric = X[NUMERIC_FEATURES].astype(float)
         for col in self.LOG_COLUMNS:
@@ -109,10 +134,9 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         return numeric
 
     def fit(self, X, y=None):
-        cat_cols, num_cols = self._columns()
-        self.fill_values_ = {c: X[c].mode().iloc[0] for c in cat_cols}
-        self.fill_values_.update({c: X[c].median() for c in num_cols})
-        self.categories_ = {c: sorted(X[c].dropna().unique()) for c in cat_cols}
+        self.fill_values_ = {c: X[c].mode().iloc[0] for c in CATEGORICAL_FEATURES}
+        self.fill_values_.update({c: X[c].median() for c in NUMERIC_FEATURES})
+        self.categories_ = {c: sorted(X[c].dropna().unique()) for c in CATEGORICAL_FEATURES}
 
         if self.method == "simple":
             pass
@@ -134,19 +158,16 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         else:
             out = self._transform_mice(X)
 
-        # Doldurulan değerler bazen aralık dışına taşıyor, geri çekiyoruz
-        out["age_days"] = out["age_days"].clip(lower=0)
-        out["dob_month"] = out["dob_month"].round().clip(1, 12)
-        for col in ["is_mix", "is_domestic"]:
+        # Doldurulan değerler bazen aralık dışına taşıyor ya da küsuratlı
+        # çıkıyor, veridekiyle aynı biçime getiriyoruz. Yaş veride 5'er yıl
+        # aralıklarla tutuluyor.
+        out["age"] = (out["age"].clip(lower=0) / 5).round() * 5
+        out["count_floors_pre_eq"] = out["count_floors_pre_eq"].round().clip(1, 9)
+        out["height_percentage"] = out["height_percentage"].round().clip(lower=2)
+        out["area_percentage"] = out["area_percentage"].round().clip(lower=1)
+        out["count_families"] = out["count_families"].round().clip(lower=0)
+        for col in BINARY_FEATURES:
             out[col] = out[col].round().clip(0, 1)
-        out["litter_size"] = out["litter_size"].round().clip(lower=1)
-        out["loc_prev_count"] = out["loc_prev_count"].round().clip(lower=0)
-        for col in LOC_SHARE_COLUMNS:
-            out[col] = out[col].clip(0, 1)
-
-        # Yaş grubu boşsa yaştan hesapla
-        missing_group = out["age_group"].isna()
-        out.loc[missing_group, "age_group"] = age_to_group(out.loc[missing_group, "age_days"])
         return out
 
     # ------------------------------------------------------------ KNN
@@ -154,7 +175,7 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
     # Boş hücre, o sütunun bütün one-hot kolonlarında NaN oluyor. KNN bunları
     # 5 komşunun ortalamasıyla dolduruyor; en yüksek çıkan kolon, komşular
     # arasında en sık görülen kategori oluyor.
-    # Sayıları 0-1 arasına çekiyoruz, yoksa yaş (0-8000) mesafeyi tek başına belirliyor.
+    # Sayıları 0-1 arasına çekiyoruz, yoksa yaş (0-200) mesafeyi tek başına belirliyor.
 
     def _fit_knn(self, X):
         numeric = self._log_numeric(X)
@@ -164,32 +185,30 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         self.knn_.fit(self._onehot(X))
 
     def _onehot(self, X):
-        cat_cols, num_cols = self._columns()
         blocks = {}
-        for col in cat_cols:
+        for col in CATEGORICAL_FEATURES:
             missing = X[col].isna().to_numpy()
             for value in self.categories_[col]:
                 block = (X[col] == value).to_numpy(dtype=float, copy=True)
                 block[missing] = np.nan
                 blocks[f"{col}={value}"] = block
         numeric = self._log_numeric(X)
-        for col in num_cols:
+        for col in NUMERIC_FEATURES:
             blocks[col] = ((numeric[col] - self.num_min_[col]) / self.num_range_[col]).to_numpy()
         return pd.DataFrame(blocks, index=X.index)
 
     def _transform_knn(self, X):
-        cat_cols, num_cols = self._columns()
         out = X.copy()
         encoded = self._onehot(X)
         filled = pd.DataFrame(self.knn_.transform(encoded), columns=encoded.columns, index=X.index)
 
-        for col in cat_cols:
+        for col in CATEGORICAL_FEATURES:
             missing = X[col].isna()
             if missing.any():
                 onehot_cols = [f"{col}={v}" for v in self.categories_[col]]
                 best = filled.loc[missing, onehot_cols].to_numpy().argmax(axis=1)
                 out.loc[missing, col] = np.array(self.categories_[col], dtype=object)[best]
-        for col in num_cols:
+        for col in NUMERIC_FEATURES:
             missing = X[col].isna()
             if missing.any():
                 values = filled.loc[missing, col] * self.num_range_[col] + self.num_min_[col]
@@ -204,9 +223,9 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
     #    satırlarda, diğer sütunlara bakıp bu sütunu tahmin et. Sonra boş
     #    hücrelere modelin tahminini yazıyoruz. Kategori ve 0/1 sütunlarda
     #    sınıflandırıcı, diğer sayılarda regresyon kullanıyoruz.
-    #    Aynı bilgiden çıkan sütunları kullanmıyoruz (breed1'i doldururken
-    #    is_domestic gibi): onlar da aynı satırda boş, sadece birbirlerinin
-    #    uydurma değerini kopyalarlar.
+    #    Aynı satırda birlikte boşalttığımız sütunları kullanmıyoruz (çatı
+    #    tipini doldururken temel tipi gibi): onlar da aynı satırda boş, sadece
+    #    birbirlerinin uydurma değerini kopyalarlar.
     # 3. 2. adımı `max_iter` tur tekrarlıyoruz. Her turda diğer sütunlar biraz
     #    daha düzelmiş olduğu için tahminler de iyileşiyor.
     # Model HistGradientBoosting: hızlı ve kategorileri doğrudan alıyor.
@@ -214,32 +233,29 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
     # kendimiz yazdık.
 
     def _codes(self, X):
-        """Her şeyi sayıya çevirir: kategoriler numaraya, yaş log'a."""
-        cat_cols, num_cols = self._columns()
-        matrix = self._log_numeric(X)[num_cols]
-        for col in cat_cols:
+        """Her şeyi sayıya çevirir: kategoriler numaraya, yaş ve alan log'a."""
+        matrix = self._log_numeric(X)[NUMERIC_FEATURES]
+        for col in CATEGORICAL_FEATURES:
             codes = pd.Categorical(X[col], categories=self.categories_[col]).codes
             matrix[col] = np.where(codes >= 0, codes, np.nan)
-        return matrix[cat_cols + num_cols]
+        return matrix[CATEGORICAL_FEATURES + NUMERIC_FEATURES]
 
     def _initial_fill(self, matrix):
-        cat_cols, num_cols = self._columns()
         start = {}
-        for col in cat_cols:
+        for col in CATEGORICAL_FEATURES:
             start[col] = self.categories_[col].index(self.fill_values_[col])
-        for col in num_cols:
+        for col in NUMERIC_FEATURES:
             value = self.fill_values_[col]
             start[col] = np.log1p(value) if col in self.LOG_COLUMNS else value
         return matrix.fillna(start)
 
     def _make_model(self, target, predictors):
-        cat_cols, _ = self._columns()
-        is_cat = [p in cat_cols for p in predictors]
+        is_cat = [p in CATEGORICAL_FEATURES for p in predictors]
         params = dict(max_iter=50, categorical_features=is_cat,
                       early_stopping=False, random_state=self.random_state)
         # 0/1 sütunları da sınıflandırıcıyla tahmin ediyoruz, regresyon 0,6 gibi
         # ara değerler veriyor
-        if target in cat_cols or target in self.BINARY_COLUMNS:
+        if target in CATEGORICAL_FEATURES or target in BINARY_FEATURES:
             return HistGradientBoostingClassifier(**params)
         return HistGradientBoostingRegressor(**params)
 
@@ -268,7 +284,6 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
                 self.mice_steps_.append((col, predictors, model))
 
     def _transform_mice(self, X):
-        cat_cols, num_cols = self._columns()
         matrix = self._codes(X)
         missing = matrix.isna()
         matrix = self._initial_fill(matrix)
@@ -279,12 +294,12 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
                 matrix.loc[missing[col], col] = model.predict(matrix.loc[missing[col], predictors])
 
         out = X.copy()
-        for col in cat_cols:
+        for col in CATEGORICAL_FEATURES:
             fill = X[col].isna()
             if fill.any():
                 codes = matrix.loc[fill, col].astype(int).to_numpy()
                 out.loc[fill, col] = np.array(self.categories_[col], dtype=object)[codes]
-        for col in num_cols:
+        for col in NUMERIC_FEATURES:
             fill = X[col].isna()
             if fill.any():
                 values = matrix.loc[fill, col]

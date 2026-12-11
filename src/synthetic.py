@@ -1,25 +1,18 @@
-"""03 için: SMOTENC ve CTGAN ile sentetik veri üretme, sonra kalitesini ölçme."""
+"""SMOTENC ve CTGAN ile sentetik veri üretme, sonra kalitesini ölçme."""
 import numpy as np
 import pandas as pd
 from imblearn.over_sampling import SMOTENC
 from scipy.stats import ks_2samp, wasserstein_distance
 
 from src.preprocessing import (
-    CATEGORICAL_FEATURES, FEATURES, LOC_SHARE_COLUMNS, NUMERIC_FEATURES, TARGET, age_to_group,
+    AREA_SHARE_FEATURES, BINARY_FEATURES, CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES,
+    TARGET,
 )
 
-# 0/1 sütunlar. Sayı gibi duruyorlar ama kategori olarak vermezsek SMOTENC
-# "0,4 melez" gibi değerler üretiyor.
-BINARY_FEATURES = ["is_weekend", "is_mix", "is_domestic", "has_owner_name"]
-# Tam sayı olması gereken sütunlar, üretimden sonra yuvarlıyoruz
-INTEGER_FEATURES = ["dob_month", "intake_year", "intake_month", "intake_hour", "intake_number",
-                    "days_since_prev", "litter_size", "occupancy", "intakes_7d", "loc_prev_count"]
-# 0 ile 1 arası oran sütunları
-RECENT_SHARE_COLUMNS = ["recent_adoption_share", "recent_transfer_share", "recent_death_share"]
-SHARE_FEATURES = RECENT_SHARE_COLUMNS + LOC_SHARE_COLUMNS
 # Kalite ölçümünde sayı gibi karşılaştırılanlar (KS, Wasserstein)
 CONTINUOUS_FEATURES = [c for c in NUMERIC_FEATURES if c not in BINARY_FEATURES]
-# Kalite ölçümünde kategori gibi karşılaştırılanlar (TVD)
+# Kalite ölçümünde kategori gibi karşılaştırılanlar (TVD). 0/1 sütunlar sayı
+# gibi duruyor ama kategori olarak vermezsek SMOTENC 0,4 gibi değerler üretiyor.
 DISCRETE_FEATURES = CATEGORICAL_FEATURES + BINARY_FEATURES
 
 
@@ -27,8 +20,8 @@ def target_counts(y, share=0.25, max_factor=10):
     """Her sınıf kaç örneğe çıkarılacak.
 
     Küçük sınıfları en büyük sınıfın `share` oranına çıkarıyoruz, ama en fazla
-    kendi boyutunun `max_factor` katına. 50 kediden 2000 kedi üretmek aynı 50
-    kediyi tekrar tekrar kopyalamak gibi olur. Büyük sınıflara dokunmuyoruz.
+    kendi boyutunun `max_factor` katına. 50 binadan 2000 bina üretmek aynı 50
+    binayı tekrar tekrar kopyalamak gibi olur. Büyük sınıflara dokunmuyoruz.
     """
     counts = pd.Series(y).value_counts()
     goal = int(counts.max() * share)
@@ -38,33 +31,21 @@ def target_counts(y, share=0.25, max_factor=10):
 def fix_types(df):
     """Üretilen satırlardaki saçma değerleri düzeltir.
 
-    Tam sayıları yuvarlıyor, değerleri geçerli aralığa çekiyor. `age_group`,
-    `is_weekend` ve `is_domestic`'i diğer sütunlardan yeniden hesaplıyor,
-    çünkü SMOTENC her sütunu ayrı ürettiği için "5 yaşında ama kitten" gibi
-    çelişkiler çıkabiliyor. Veri temizlemedeki kurallara uysun diye ilk kez
-    gelen kedide önceki kalış sütunlarını -1, adresinden daha önce kedi
-    çıkmamışsa adres oranlarını 0 yapıyor.
+    Sayıları verideki biçime getiriyor: kat sayısı ve yükseklik tam sayı, yaş
+    5'in katı. Değerleri geçerli aralığa çekiyor. Her bölge seviyesindeki üç
+    hasar oranının toplamı 1 olmalı, SMOTENC ve CTGAN bunları ayrı ayrı
+    ürettiği için toplam 1'den sapabiliyor, yeniden ölçekliyoruz.
     """
     df = df.copy()
-    df["age_days"] = df["age_days"].clip(lower=0).round()
-    df["dob_month"] = df["dob_month"].round().clip(1, 12)
-    df["intake_month"] = df["intake_month"].round().clip(1, 12)
-    df["intake_hour"] = df["intake_hour"].round().clip(0, 23)
-    df["intake_year"] = df["intake_year"].round()
-    df["intake_number"] = df["intake_number"].round().clip(lower=1)
-    df["litter_size"] = df["litter_size"].round().clip(lower=1)
-    for col in ["occupancy", "intakes_7d", "loc_prev_count"]:
-        df[col] = df[col].round().clip(lower=0)
-    for col in SHARE_FEATURES:
-        df[col] = df[col].clip(0, 1).round(3)
-    df.loc[df["loc_prev_count"] == 0, LOC_SHARE_COLUMNS] = 0
-    df["days_since_prev"] = df["days_since_prev"].round().clip(lower=-1)
-    df["prev_stay_days"] = df["prev_stay_days"].clip(lower=-1).round(1)
-    first = df["prev_outcome"] == "first_visit"
-    df.loc[first, ["days_since_prev", "prev_stay_days"]] = -1
-    df["age_group"] = age_to_group(df["age_days"])
-    df["is_weekend"] = df["intake_weekday"].isin(["Saturday", "Sunday"]).astype(int)
-    df["is_domestic"] = df["breed1"].astype(str).str.startswith("Domestic").astype(int)
+    df["age"] = (df["age"].clip(lower=0) / 5).round() * 5
+    df["count_floors_pre_eq"] = df["count_floors_pre_eq"].round().clip(1, 9)
+    df["height_percentage"] = df["height_percentage"].round().clip(lower=2)
+    df["area_percentage"] = df["area_percentage"].round().clip(lower=1)
+    df["count_families"] = df["count_families"].round().clip(lower=0)
+    for level in (2, 3):
+        cols = [c for c in AREA_SHARE_FEATURES if c.startswith(f"geo{level}_")]
+        shares = df[cols].clip(lower=0)
+        df[cols] = shares.div(shares.sum(axis=1).replace(0, 1), axis=0).round(4)
     return df
 
 
@@ -89,6 +70,8 @@ def smote_oversample(train, counts, k_neighbors=5, random_state=42):
     synthetic = X_res.iloc[len(train):].copy()
     for col in BINARY_FEATURES:
         synthetic[col] = synthetic[col].astype(float).astype(int)
+    for col in NUMERIC_FEATURES:
+        synthetic[col] = synthetic[col].astype(float)
     synthetic[TARGET] = y_res.iloc[len(train):].to_numpy()
     synthetic = fix_types(synthetic)
     synthetic["is_synthetic"] = 1
@@ -102,12 +85,10 @@ def ctgan_metadata(df):
     """CTGAN'a hangi sütun kategori, hangisi sayı onu söylüyoruz."""
     from sdv.metadata import Metadata
 
-    metadata = Metadata.detect_from_dataframes({"cats": df}, infer_keys=None)
-    for col in DISCRETE_FEATURES + [TARGET, "dob_month", "intake_month",
-                                    "intake_year", "intake_number"]:
+    metadata = Metadata.detect_from_dataframes({"buildings": df}, infer_keys=None)
+    for col in DISCRETE_FEATURES + [TARGET]:
         metadata.update_column(col, sdtype="categorical")
-    for col in ["age_days", "intake_hour", "days_since_prev", "prev_stay_days",
-                "litter_size", "occupancy", "intakes_7d", "loc_prev_count"] + SHARE_FEATURES:
+    for col in CONTINUOUS_FEATURES:
         metadata.update_column(col, sdtype="numerical")
     return metadata
 
@@ -188,7 +169,7 @@ def _correlation_ratio(categories, values):
 def association_matrix(df, columns=None):
     """Sütunlar arası ilişki, 0 (ilişki yok) ile 1 arası.
 
-    Kategorilerde normal korelasyon çalışmıyor ("Stray" ile "tabby" arasında
+    Kategorilerde normal korelasyon çalışmıyor (temel tipi "r" ile "w" arasında
     sıra yok). O yüzden sütun türüne göre farklı ölçü kullanıyoruz:
       sayı - sayı:           |Pearson korelasyonu|
       kategori - kategori:   Cramér's V
