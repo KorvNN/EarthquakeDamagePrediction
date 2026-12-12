@@ -5,8 +5,8 @@ from imblearn.over_sampling import SMOTENC
 from scipy.stats import ks_2samp, wasserstein_distance
 
 from src.preprocessing import (
-    AREA_SHARE_FEATURES, BINARY_FEATURES, CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES,
-    TARGET,
+    AREA_SHARE_FEATURES, AREA_SUMMARY_FEATURES, BINARY_FEATURES, CATEGORICAL_FEATURES, FEATURES,
+    NUMERIC_FEATURES, TARGET,
 )
 
 # Kalite ölçümünde sayı gibi karşılaştırılanlar (KS, Wasserstein)
@@ -34,7 +34,8 @@ def fix_types(df):
     Sayıları verideki biçime getiriyor: kat sayısı ve yükseklik tam sayı, yaş
     5'in katı. Değerleri geçerli aralığa çekiyor. Her bölge seviyesindeki üç
     hasar oranının toplamı 1 olmalı, SMOTENC ve CTGAN bunları ayrı ayrı
-    ürettiği için toplam 1'den sapabiliyor, yeniden ölçekliyoruz.
+    ürettiği için toplam 1'den sapabiliyor, yeniden ölçekliyoruz. Bölge
+    özetlerinde oranları 0 ile 1 arasına çekiyor, sayıları yuvarlıyoruz.
     """
     df = df.copy()
     df["age"] = (df["age"].clip(lower=0) / 5).round() * 5
@@ -46,6 +47,11 @@ def fix_types(df):
         cols = [c for c in AREA_SHARE_FEATURES if c.startswith(f"geo{level}_")]
         shares = df[cols].clip(lower=0)
         df[cols] = shares.div(shares.sum(axis=1).replace(0, 1), axis=0).round(4)
+    for col in AREA_SUMMARY_FEATURES:
+        if col.endswith("_ratio"):
+            df[col] = df[col].clip(0, 1)
+        else:
+            df[col] = df[col].clip(lower=1 if col.endswith("n_buildings") else 0).round()
     return df
 
 

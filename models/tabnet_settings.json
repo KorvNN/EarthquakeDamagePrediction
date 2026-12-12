@@ -2,8 +2,8 @@
   "params": {
     "n_d": 8,
     "n_a": 8,
-    "n_steps": 3,
-    "lambda_sparse": 0.001,
+    "n_steps": 5,
+    "lambda_sparse": 0.0001,
     "gamma": 1.5,
     "cat_emb_dim": 2,
     "mask_type": "sparsemax",
@@ -11,12 +11,11 @@
     "batch_size": 1024,
     "virtual_batch_size": 128
   },
-  "epochs": 80,
+  "epochs": 67,
   "numeric_scaler": "QuantileTransformer(output_distribution='normal')",
   "class_weights": {
-    "Adoption": 1.0,
-    "Death": 1.7,
-    "Return to Owner": 1.5,
-    "Transfer": 1.1
+    "Low": 1.9,
+    "Medium": 1.0,
+    "Severe": 1.2
   }
 }

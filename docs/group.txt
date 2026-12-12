@@ -1,8 +1,7 @@
-Animal Shelter Outcome Prediction 
+Earthquake Building Damage Prediction
 
 Zeynep Yüksel, Efe Körün, Şaide Yiğitalp
 
 17.12.2026
 
-https://www.kaggle.com/datasets/aaronschlegel/austin-animal-center-shelter-intakes-and-outcomes
-https://www.kaggle.com/datasets/ollieboettcher/meooowww
+https://www.drivendata.org/competitions/57/nepal-earthquake/

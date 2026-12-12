@@ -1,12 +1,15 @@
 """Sütun listeleri, eksik veri doldurma ve kodlama. Bütün notebook'lar buradan alıyor."""
 import numpy as np
 import pandas as pd
+import torch
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.impute import KNNImputer
 from sklearn.model_selection import KFold
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, RobustScaler, TargetEncoder
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, RobustScaler
+
+from src.gpu_knn import GpuKNNImputer
 
 ID_COLUMN = "building_id"
 TARGET = "damage"
@@ -36,18 +39,24 @@ SECONDARY_USE_FEATURES = [
 ]
 BINARY_FEATURES = SUPERSTRUCTURE_FEATURES + SECONDARY_USE_FEATURES
 
-# Daha küçük iki bölge seviyesi. Bunları doğrudan modele vermiyoruz, train'deki
-# hasar oranlarına çevirip öyle veriyoruz (add_area_shares).
+# Daha küçük iki bölge seviyesi. Bunları doğrudan modele vermiyoruz, bölgedeki
+# hasar oranlarına (add_area_shares) ve bölgedeki binaların özetine
+# (add_area_summaries) çevirip öyle veriyoruz.
 GEO_ID_COLUMNS = ["geo_level_2_id", "geo_level_3_id"]
 AREA_SHARE_FEATURES = [f"geo{level}_{cls}_share"
                        for level in (2, 3) for cls in ("low", "medium", "severe")]
+AREA_SUMMARY_FEATURES = [f"geo{level}_{name}" for level in (2, 3)
+                         for name in ("n_buildings", "median_age", "mud_stone_ratio", "rc_ratio")]
+# Binanın kendisinden değil, bulunduğu bölgeden gelen feature'lar
+AREA_FEATURES = ["region"] + AREA_SHARE_FEATURES + AREA_SUMMARY_FEATURES
 
 SIZE_FEATURES = ["count_floors_pre_eq", "age", "area_percentage", "height_percentage",
                  "count_families"]
-NUMERIC_FEATURES = SIZE_FEATURES + BINARY_FEATURES + AREA_SHARE_FEATURES
+NUMERIC_FEATURES = SIZE_FEATURES + BINARY_FEATURES + AREA_SHARE_FEATURES + AREA_SUMMARY_FEATURES
 FEATURES = CATEGORICAL_FEATURES + NUMERIC_FEATURES
-# Bölge oranları eklenmeden önceki feature'lar (veri temizleme aşamasında)
-BASE_FEATURES = [c for c in FEATURES if c not in AREA_SHARE_FEATURES]
+# Bölge feature'ları eklenmeden önceki feature'lar (veri temizleme aşamasında)
+BASE_FEATURES = [c for c in FEATURES
+                 if c not in AREA_SHARE_FEATURES and c not in AREA_SUMMARY_FEATURES]
 
 # Bu sütunlarda az görülen kategorileri "Other" altında topluyoruz
 RARE_GROUP_COLUMNS = [
@@ -83,26 +92,81 @@ def group_rare_categories(df, rare):
     return df
 
 
-def add_area_shares(train, test, random_state=42):
+def _class_shares(reference, keys, column, smoothing):
+    """`keys`'teki her bölge için `reference`'taki binaların hasar oranlarını verir."""
+    classes = sorted(CLASS_NAMES.values())
+    overall = reference[TARGET].value_counts(normalize=True)
+    counts = pd.crosstab(reference[column], reference[TARGET]).reindex(columns=classes, fill_value=0)
+    n = counts.sum(axis=1)
+    result = {}
+    for cls in classes:
+        share = (counts[cls] + smoothing * overall[cls]) / (n + smoothing)
+        result[cls] = keys.map(share).fillna(overall[cls]).to_numpy()
+    return result
+
+
+def add_area_shares(train, test, reference=None, smoothing=20, random_state=42):
     """İki bölge seviyesi için her binaya bölgesindeki hasar oranlarını ekler.
 
-    Örneğin geo3_severe_share, binanın bulunduğu 3. seviye bölgede train'deki
-    binaların yüzde kaçının ağır hasar aldığını söylüyor. Az binası olan
-    bölgelerin oranı genel orana doğru çekiliyor, 2 binalık bir bölgede
-    %100 gibi uç değerler çıkmasın diye.
+    Örneğin geo3_severe_share, binanın bulunduğu 3. seviye bölgede binaların
+    yüzde kaçının ağır hasar aldığını söylüyor. Oranları train'deki binalarla
+    varsa `reference`'taki ek binalardan hesaplıyoruz. Verinin tamamıyla
+    çalışırken ek bina yok, `reference` boş kalıyor. Bölgede ne kadar çok bina görürsek oran o kadar
+    doğru çıkıyor.
+
+    Az binası olan bölgelerin oranını genel orana doğru çekiyoruz: bölgeye
+    genel oranda `smoothing` tane hayali bina ekliyoruz gibi düşünülebilir.
+    Böylece 2 binalık bir bölgede %100 gibi uç değerler çıkmıyor.
 
     Train'deki bir binanın oranına kendi hasar notu karışmamalı, yoksa model
     cevabı feature'ın içinde görür. O yüzden train'i 5 parçaya bölüyoruz, her
-    parçanın oranlarını diğer 4 parçadan hesaplıyoruz. Test binalarının
-    oranları ise train'in tamamından geliyor.
+    parçanın oranlarını diğer 4 parça ve `reference`'tan hesaplıyoruz. Test
+    binalarının oranları train'in tamamı ve `reference`'tan geliyor, test
+    binalarının hasar notu hiçbir yerde kullanılmıyor.
     """
     train, test = train.copy(), test.copy()
-    for level, col in zip((2, 3), GEO_ID_COLUMNS):
-        encoder = TargetEncoder(target_type="multiclass",
-                                cv=KFold(5, shuffle=True, random_state=random_state))
-        names = [f"geo{level}_{cls.lower()}_share" for cls in sorted(CLASS_NAMES.values())]
-        train[names] = encoder.fit_transform(train[[col]], train[TARGET])
-        test[names] = encoder.transform(test[[col]])
+    for level, column in zip((2, 3), GEO_ID_COLUMNS):
+        names = {cls: f"geo{level}_{cls.lower()}_share" for cls in sorted(CLASS_NAMES.values())}
+        for name in names.values():
+            train[name] = 0.0
+        folds = KFold(5, shuffle=True, random_state=random_state)
+        for other_idx, own_idx in folds.split(train):
+            pool = pd.concat([train.iloc[other_idx], reference])
+            shares = _class_shares(pool, train[column].iloc[own_idx], column, smoothing)
+            for cls, name in names.items():
+                train.iloc[own_idx, train.columns.get_loc(name)] = shares[cls]
+        shares = _class_shares(pd.concat([train, reference]), test[column], column, smoothing)
+        for cls, name in names.items():
+            test[name] = shares[cls]
+    return train, test
+
+
+def add_area_summaries(train, test, reference=None):
+    """Her binaya bulunduğu bölgedeki binaların özetini ekler.
+
+    İki bölge seviyesi için dört bilgi: bölgede kaç bina var, binaların medyan
+    yaşı, yüzde kaçında çamur harçlı taş duvar var ve yüzde kaçı betonarme.
+    Bunlar bölgenin yapı stoğunu anlatıyor. Hasar notunu kullanmadıkları için
+    data leakage riski yok. Train ve `reference`'taki binalardan hesaplıyoruz.
+    Boş hücreleri hesaba katmıyoruz.
+    """
+    pool = pd.concat([train, reference])
+    pool = pool.assign(rc=pool["has_superstructure_rc_engineered"].fillna(0)
+                       + pool["has_superstructure_rc_non_engineered"].fillna(0))
+    train, test = train.copy(), test.copy()
+    for level, column in zip((2, 3), GEO_ID_COLUMNS):
+        summary = pool.groupby(column).agg(
+            n_buildings=(column, "size"),
+            median_age=("age", "median"),
+            mud_stone_ratio=("has_superstructure_mud_mortar_stone", "mean"),
+            rc_ratio=("rc", "mean"),
+        )
+        overall = {"n_buildings": 1, "median_age": pool["age"].median(),
+                   "mud_stone_ratio": pool["has_superstructure_mud_mortar_stone"].mean(),
+                   "rc_ratio": pool["rc"].mean()}
+        for name in summary.columns:
+            for df in (train, test):
+                df[f"geo{level}_{name}"] = df[column].map(summary[name]).fillna(overall[name])
     return train, test
 
 
@@ -181,7 +245,11 @@ class MixedTypeImputer(BaseEstimator, TransformerMixin):
         numeric = self._log_numeric(X)
         self.num_min_ = numeric.min()
         self.num_range_ = (numeric.max() - self.num_min_).replace(0, 1)
-        self.knn_ = KNNImputer(n_neighbors=self.n_neighbors)
+        # Ekran kartı varsa aynı hesabı orada yapıyoruz, çok daha hızlı
+        if torch.cuda.is_available():
+            self.knn_ = GpuKNNImputer(n_neighbors=self.n_neighbors)
+        else:
+            self.knn_ = KNNImputer(n_neighbors=self.n_neighbors)
         self.knn_.fit(self._onehot(X))
 
     def _onehot(self, X):

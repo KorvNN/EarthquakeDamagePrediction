@@ -1,19 +1,19 @@
 karşılaştırma,metrik,test skoru,%95 güven aralığı,fark anlamlı mı?
-Perceptron,macro_f1,0.5017188811682143,0.490 - 0.514,
-Perceptron,roc_auc,0.6955962271389087,0.687 - 0.704,
-Perceptron,pr_auc,0.4282687152997251,0.419 - 0.439,
-LightGBM,macro_f1,0.6395849146876774,0.627 - 0.651,
-LightGBM,roc_auc,0.8947911690431625,0.889 - 0.900,
-LightGBM,pr_auc,0.6780356702970773,0.662 - 0.693,
-TabNet,macro_f1,0.5810781512057097,0.568 - 0.594,
-TabNet,roc_auc,0.8428515951734833,0.836 - 0.849,
-TabNet,pr_auc,0.5964853297379715,0.582 - 0.612,
-LightGBM - TabNet,macro_f1,0.058506763481967705,0.047 - 0.068,evet
-LightGBM - TabNet,roc_auc,0.05193957386967918,0.048 - 0.056,evet
-LightGBM - TabNet,pr_auc,0.08155034055910582,0.072 - 0.091,evet
-TabNet - Perceptron,macro_f1,0.07935927003749543,0.068 - 0.091,evet
-TabNet - Perceptron,roc_auc,0.14725536803457462,0.139 - 0.155,evet
-TabNet - Perceptron,pr_auc,0.16821661443824643,0.155 - 0.180,evet
-LightGBM - Perceptron,macro_f1,0.13786603351946314,0.126 - 0.149,evet
-LightGBM - Perceptron,roc_auc,0.1991949419042538,0.191 - 0.207,evet
-LightGBM - Perceptron,pr_auc,0.24976695499735224,0.236 - 0.261,evet
+Perceptron,macro_f1,0.6802262430228513,0.676 - 0.685,
+Perceptron,roc_auc,0.8507437075687045,0.848 - 0.853,
+Perceptron,pr_auc,0.7312623814012973,0.726 - 0.737,
+LightGBM,macro_f1,0.7134272040761559,0.709 - 0.718,
+LightGBM,roc_auc,0.8829023763823681,0.880 - 0.885,
+LightGBM,pr_auc,0.7816624497949033,0.776 - 0.787,
+TabNet,macro_f1,0.6955544715587164,0.691 - 0.700,
+TabNet,roc_auc,0.8698001313122726,0.867 - 0.872,
+TabNet,pr_auc,0.7544452180575667,0.749 - 0.760,
+LightGBM - TabNet,macro_f1,0.017872732517439482,0.015 - 0.021,evet
+LightGBM - TabNet,roc_auc,0.013102245070095497,0.012 - 0.014,evet
+LightGBM - TabNet,pr_auc,0.02721723173733659,0.024 - 0.030,evet
+TabNet - Perceptron,macro_f1,0.01532822853586513,0.012 - 0.019,evet
+TabNet - Perceptron,roc_auc,0.019056423743568085,0.018 - 0.020,evet
+TabNet - Perceptron,pr_auc,0.023182836656269412,0.020 - 0.026,evet
+LightGBM - Perceptron,macro_f1,0.03320096105330461,0.030 - 0.037,evet
+LightGBM - Perceptron,roc_auc,0.03215866881366358,0.031 - 0.034,evet
+LightGBM - Perceptron,pr_auc,0.050400068393606,0.047 - 0.053,evet

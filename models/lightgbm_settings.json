@@ -1,19 +1,19 @@
 {
   "params": {
-    "learning_rate": 0.025657716236105563,
-    "num_leaves": 58,
-    "min_child_samples": 15,
-    "subsample": 0.7960680889240958,
-    "colsample_bytree": 0.6925552881065289,
-    "reg_lambda": 0.47880114485293945,
-    "cat_smooth": 13.305875244960074,
+    "learning_rate": 0.02132898036092782,
+    "num_leaves": 223,
+    "min_child_samples": 30,
+    "subsample": 0.7915282675016965,
+    "colsample_bytree": 0.6775764894033212,
+    "reg_lambda": 0.003435704388838291,
+    "cat_smooth": 3.7063748871574274,
     "subsample_freq": 1,
     "random_state": 42,
     "verbose": -1
   },
-  "n_estimators": 744,
+  "n_estimators": 588,
   "class_weights": {
-    "Low": 2.1,
+    "Low": 1.8,
     "Medium": 1.0,
     "Severe": 1.3
   }
