@@ -1,0 +1,12 @@
+# Ek çalışma (2 sınıf): veri ve büyük model dosyaları repoya girmez, 01-04 yeniden üretir
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*.pkl
+!models/optuna_study_2sinif.pkl
+models/*.zip
+models/lightgbm.txt
+catboost_info/
+__pycache__/
+.ipynb_checkpoints/

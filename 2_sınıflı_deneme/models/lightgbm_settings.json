@@ -1,0 +1,19 @@
+{
+  "params": {
+    "learning_rate": 0.017647311795558902,
+    "num_leaves": 107,
+    "min_child_samples": 14,
+    "subsample": 0.7242923056879735,
+    "colsample_bytree": 0.5239788229000724,
+    "reg_lambda": 0.07589594206055854,
+    "cat_smooth": 10.195852249852479,
+    "subsample_freq": 1,
+    "random_state": 42,
+    "verbose": -1
+  },
+  "n_estimators": 528,
+  "class_weights": {
+    "Low": 2.0,
+    "Medium+High": 1.0
+  }
+}

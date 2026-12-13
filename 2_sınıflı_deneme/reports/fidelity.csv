@@ -1,0 +1,133 @@
+karşılaştırma,sütun,tür,ks,wasserstein,tvd
+SMOTENC (Low),age,sayısal,0.0061391541609822076,0.015385195565180984,
+SMOTENC (Low),area_percentage,sayısal,0.011255115961800732,0.021538468115476224,
+SMOTENC (Low),height_percentage,sayısal,0.012960436562073685,0.026833862606368927,
+SMOTENC (Low),count_floors_pre_eq,sayısal,0.027285129604365577,0.07203092044040946,
+SMOTENC (Low),count_families,sayısal,0.041268758526603,0.18147453177784256,
+SMOTENC (Low),n_superstructure,sayısal,0.09618008185538884,0.3402805291097136,
+SMOTENC (Low),height_per_floor,sayısal,0.04024556616643929,0.07534147844147887,
+SMOTENC (Low),geo_level_2_low_share,sayısal,0.08185538881309687,0.13505888603906518,
+SMOTENC (Low),geo_level_2_high_share,sayısal,0.0709413369713506,0.10887213136578394,
+SMOTENC (Low),geo_level_3_low_share,sayısal,0.07025920873124147,0.13774715324372042,
+SMOTENC (Low),geo_level_3_high_share,sayısal,0.06480218281036837,0.10356589918654115,
+SMOTENC (Low),land_surface_condition,kategorik,,,0.10334242837653482
+SMOTENC (Low),foundation_type,kategorik,,,0.05115961800818552
+SMOTENC (Low),roof_type,kategorik,,,0.06957708049113233
+SMOTENC (Low),ground_floor_type,kategorik,,,0.05934515688949525
+SMOTENC (Low),other_floor_type,kategorik,,,0.031036834924965867
+SMOTENC (Low),position,kategorik,,,0.11800818553888129
+SMOTENC (Low),plan_configuration,kategorik,,,0.06070941336971349
+SMOTENC (Low),legal_ownership_status,kategorik,,,0.05934515688949525
+SMOTENC (Low),geo_level_1_id,kategorik,,,0.15211459754433831
+SMOTENC (Low),has_superstructure_adobe_mud,kategorik,,,0.020463847203274214
+SMOTENC (Low),has_superstructure_mud_mortar_stone,kategorik,,,0.017053206002728527
+SMOTENC (Low),has_superstructure_stone_flag,kategorik,,,0.005798090040927689
+SMOTENC (Low),has_superstructure_cement_mortar_stone,kategorik,,,0.03274215552523874
+SMOTENC (Low),has_superstructure_mud_mortar_brick,kategorik,,,0.028308321964529294
+SMOTENC (Low),has_superstructure_cement_mortar_brick,kategorik,,,0.029672578444747605
+SMOTENC (Low),has_superstructure_timber,kategorik,,,0.02012278308321966
+SMOTENC (Low),has_superstructure_bamboo,kategorik,,,0.019781718963165065
+SMOTENC (Low),has_superstructure_rc_non_engineered,kategorik,,,0.036152796725784433
+SMOTENC (Low),has_superstructure_rc_engineered,kategorik,,,0.025238744884038204
+SMOTENC (Low),has_superstructure_other,kategorik,,,0.018076398362892217
+SMOTENC (Low),has_secondary_use,kategorik,,,0.12994542974079126
+SMOTENC (Low),has_secondary_use_agriculture,kategorik,,,0.03410641200545704
+SMOTENC (Low),has_secondary_use_hotel,kategorik,,,0.04706684856753071
+SMOTENC (Low),has_secondary_use_rental,kategorik,,,0.03069577080491129
+SMOTENC (Low),has_secondary_use_institution,kategorik,,,0.006139154160982292
+SMOTENC (Low),has_secondary_use_school,kategorik,,,0.0010231923601636966
+SMOTENC (Low),has_secondary_use_industry,kategorik,,,0.002387448840381996
+SMOTENC (Low),has_secondary_use_health_post,kategorik,,,0.0003410641200545471
+SMOTENC (Low),has_secondary_use_gov_office,kategorik,,,0.0003410641200545471
+SMOTENC (Low),has_secondary_use_use_police,kategorik,,,0.0
+SMOTENC (Low),has_secondary_use_other,kategorik,,,0.00920873124147338
+SMOTENC (Low),is_mud_based,kategorik,,,0.01739427012278305
+SMOTENC (Low),is_rc,kategorik,,,0.05968622100954979
+CTGAN (Low),age,sayısal,0.16984993178717597,0.21386945122291512,
+CTGAN (Low),area_percentage,sayısal,0.20770804911323326,0.3218651386156729,
+CTGAN (Low),height_percentage,sayısal,0.20907230559345158,0.5045325208801673,
+CTGAN (Low),count_floors_pre_eq,sayısal,0.23601637107776263,0.5892296805793958,
+CTGAN (Low),count_families,sayısal,0.12380627557980901,0.356100968016899,
+CTGAN (Low),n_superstructure,sayısal,0.14563437926330147,0.5815992247147361,
+CTGAN (Low),height_per_floor,sayısal,0.14529331514324695,0.6344882201548386,
+CTGAN (Low),geo_level_2_low_share,sayısal,0.22510231923601637,0.3347860448907684,
+CTGAN (Low),geo_level_2_high_share,sayısal,0.35675306957708053,0.24085701599419496,
+CTGAN (Low),geo_level_3_low_share,sayısal,0.0746930422919509,0.11360094761309247,
+CTGAN (Low),geo_level_3_high_share,sayısal,0.10914051841746247,0.09750214235923674,
+CTGAN (Low),land_surface_condition,kategorik,,,0.04877216916780357
+CTGAN (Low),foundation_type,kategorik,,,0.17496589358799455
+CTGAN (Low),roof_type,kategorik,,,0.1548431105047749
+CTGAN (Low),ground_floor_type,kategorik,,,0.19338335607094131
+CTGAN (Low),other_floor_type,kategorik,,,0.2503410641200546
+CTGAN (Low),position,kategorik,,,0.07332878581173263
+CTGAN (Low),plan_configuration,kategorik,,,0.051159618008185526
+CTGAN (Low),legal_ownership_status,kategorik,,,0.01875852660300137
+CTGAN (Low),geo_level_1_id,kategorik,,,0.2387448840381992
+CTGAN (Low),has_superstructure_adobe_mud,kategorik,,,0.10709413369713507
+CTGAN (Low),has_superstructure_mud_mortar_stone,kategorik,,,0.14870395634379263
+CTGAN (Low),has_superstructure_stone_flag,kategorik,,,0.04774897680763987
+CTGAN (Low),has_superstructure_cement_mortar_stone,kategorik,,,0.12755798090040926
+CTGAN (Low),has_superstructure_mud_mortar_brick,kategorik,,,0.010231923601637079
+CTGAN (Low),has_superstructure_cement_mortar_brick,kategorik,,,0.1023192360163711
+CTGAN (Low),has_superstructure_timber,kategorik,,,0.06582537517053208
+CTGAN (Low),has_superstructure_bamboo,kategorik,,,0.031377899045020446
+CTGAN (Low),has_superstructure_rc_non_engineered,kategorik,,,0.03581173260572988
+CTGAN (Low),has_superstructure_rc_engineered,kategorik,,,0.03547066848567529
+CTGAN (Low),has_superstructure_other,kategorik,,,0.01261937244201913
+CTGAN (Low),has_secondary_use,kategorik,,,0.16030013642564805
+CTGAN (Low),has_secondary_use_agriculture,kategorik,,,0.025238744884038204
+CTGAN (Low),has_secondary_use_hotel,kategorik,,,0.0859481582537517
+CTGAN (Low),has_secondary_use_rental,kategorik,,,0.034447476125511585
+CTGAN (Low),has_secondary_use_institution,kategorik,,,0.021828103683492455
+CTGAN (Low),has_secondary_use_school,kategorik,,,0.02353342428376536
+CTGAN (Low),has_secondary_use_industry,kategorik,,,0.00784447476125514
+CTGAN (Low),has_secondary_use_health_post,kategorik,,,0.007162346521145989
+CTGAN (Low),has_secondary_use_gov_office,kategorik,,,0.014324693042291977
+CTGAN (Low),has_secondary_use_use_police,kategorik,,,0.008526603001364232
+CTGAN (Low),has_secondary_use_other,kategorik,,,0.0020463847203274496
+CTGAN (Low),is_mud_based,kategorik,,,0.08083219645293316
+CTGAN (Low),is_rc,kategorik,,,0.013642564802182816
+CTGAN (tam sentetik),age,sayısal,0.09120312500000005,0.1682765322276306,
+CTGAN (tam sentetik),area_percentage,sayısal,0.13120312499999998,0.16015385385753167,
+CTGAN (tam sentetik),height_percentage,sayısal,0.11117187500000003,0.25859868627001,
+CTGAN (tam sentetik),count_floors_pre_eq,sayısal,0.12865625000000003,0.23408370234083878,
+CTGAN (tam sentetik),count_families,sayısal,0.057765625,0.2671679385837779,
+CTGAN (tam sentetik),n_superstructure,sayısal,0.1683125000000001,0.3880644663590526,
+CTGAN (tam sentetik),height_per_floor,sayısal,0.13768750000000002,0.38358036285383335,
+CTGAN (tam sentetik),geo_level_2_low_share,sayısal,0.12406250000000002,0.13218308235884701,
+CTGAN (tam sentetik),geo_level_2_high_share,sayısal,0.13884375000000002,0.09684402783673551,
+CTGAN (tam sentetik),geo_level_3_low_share,sayısal,0.10328124999999999,0.17713492820033833,
+CTGAN (tam sentetik),geo_level_3_high_share,sayısal,0.07960937499999998,0.13912593005606638,
+CTGAN (tam sentetik),land_surface_condition,kategorik,,,0.06115625000000002
+CTGAN (tam sentetik),foundation_type,kategorik,,,0.073171875
+CTGAN (tam sentetik),roof_type,kategorik,,,0.07590625
+CTGAN (tam sentetik),ground_floor_type,kategorik,,,0.08242187500000005
+CTGAN (tam sentetik),other_floor_type,kategorik,,,0.10854687500000001
+CTGAN (tam sentetik),position,kategorik,,,0.0583125
+CTGAN (tam sentetik),plan_configuration,kategorik,,,0.026562500000000024
+CTGAN (tam sentetik),legal_ownership_status,kategorik,,,0.0019687499999999814
+CTGAN (tam sentetik),geo_level_1_id,kategorik,,,0.18492187499999999
+CTGAN (tam sentetik),has_superstructure_adobe_mud,kategorik,,,0.168453125
+CTGAN (tam sentetik),has_superstructure_mud_mortar_stone,kategorik,,,0.12196875000000003
+CTGAN (tam sentetik),has_superstructure_stone_flag,kategorik,,,0.037031250000000036
+CTGAN (tam sentetik),has_superstructure_cement_mortar_stone,kategorik,,,0.058890625000000044
+CTGAN (tam sentetik),has_superstructure_mud_mortar_brick,kategorik,,,0.00021874999999996897
+CTGAN (tam sentetik),has_superstructure_cement_mortar_brick,kategorik,,,0.04676562500000001
+CTGAN (tam sentetik),has_superstructure_timber,kategorik,,,0.015015624999999977
+CTGAN (tam sentetik),has_superstructure_bamboo,kategorik,,,0.030500000000000044
+CTGAN (tam sentetik),has_superstructure_rc_non_engineered,kategorik,,,0.0020624999999999845
+CTGAN (tam sentetik),has_superstructure_rc_engineered,kategorik,,,0.017109374999999993
+CTGAN (tam sentetik),has_superstructure_other,kategorik,,,0.005437499999999992
+CTGAN (tam sentetik),has_secondary_use,kategorik,,,0.047203125000000005
+CTGAN (tam sentetik),has_secondary_use_agriculture,kategorik,,,0.014437499999999999
+CTGAN (tam sentetik),has_secondary_use_hotel,kategorik,,,0.01387500000000004
+CTGAN (tam sentetik),has_secondary_use_rental,kategorik,,,0.013015624999999986
+CTGAN (tam sentetik),has_secondary_use_institution,kategorik,,,0.008593750000000034
+CTGAN (tam sentetik),has_secondary_use_school,kategorik,,,0.007124999999999968
+CTGAN (tam sentetik),has_secondary_use_industry,kategorik,,,0.008343749999999992
+CTGAN (tam sentetik),has_secondary_use_health_post,kategorik,,,0.0045156249999999554
+CTGAN (tam sentetik),has_secondary_use_gov_office,kategorik,,,0.0060937500000000045
+CTGAN (tam sentetik),has_secondary_use_use_police,kategorik,,,0.005062499999999985
+CTGAN (tam sentetik),has_secondary_use_other,kategorik,,,0.0075312499999999945
+CTGAN (tam sentetik),is_mud_based,kategorik,,,0.10445312500000002
+CTGAN (tam sentetik),is_rc,kategorik,,,0.011703124999999967
