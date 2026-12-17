@@ -2,6 +2,10 @@
 
 2015'te Nepal'de olan Gorkha depreminde binaların ne kadar hasar gördüğünü, binanın yeri ve yapısıyla ilgili bilgilerden tahmin ediyoruz.
 
+**Araştırma sorusu:** Deprem sonrası mühendisler her binayı gezemiyorsa, hangi binalara önce gidileceğini yapısal bilgilerden güvenilir biçimde öncelik sıralayabilir miyiz?
+
+Senaryo: Deprem olmadan önce de bilinen bina bilgileri (kat sayısı, yaş, malzeme, bölge) modele giriyor. Model her bina için hasar sınıfını tahmin ediyor. Ekipler önce Severe çıkan binalara gidiyor.
+
 Data Science dersi, Tabular Data Classification projesi. Teslim: **17.12.2026**.
 
 - Ödev metni: [`docs/Tabular_Data_Classification_Project_HW.pdf`](docs/Tabular_Data_Classification_Project_HW.pdf)
